@@ -157,7 +157,72 @@
     }
 
     /* =========================================================================
-       FULL-SCREEN HALLWAY CLASSROOM WINDOW WELCOME SCREEN (INITIAL LANDING)
+       FULL-SCREEN LANGUAGE SELECTOR SCREEN (SHOWN BEFORE GRADE SELECTION)
+       ========================================================================= */
+    #language-selector-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 62;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 1.25rem;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 248, 214, 0.46) 0%, transparent 55%),
+        linear-gradient(180deg, #7ec8e3 0%, #dff4f3 58%, #c98b4e 58%, #9e622b 100%);
+      overflow-y: auto;
+      transition: opacity 0.48s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.dark #language-selector-screen {
+      background:
+        radial-gradient(circle at 50% 16%, rgba(255, 204, 112, 0.22) 0%, transparent 55%),
+        linear-gradient(180deg, #0d162c 0%, #233559 58%, #6e4526 58%, #361e0d 100%);
+    }
+
+    #language-selector-screen.closing-lang {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    #language-selector-screen.hidden-screen {
+      display: none !important;
+    }
+
+    .lang-choice-card {
+      background: rgba(255, 253, 246, 0.96);
+      border: 3px solid rgba(139, 85, 38, 0.45);
+      border-radius: 26px;
+      box-shadow:
+        0 18px 36px rgba(24, 18, 10, 0.24),
+        inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      cursor: pointer;
+    }
+
+    html.dark .lang-choice-card {
+      background: rgba(28, 34, 46, 0.94);
+      border-color: rgba(253, 224, 171, 0.32);
+      box-shadow:
+        0 18px 36px rgba(4, 8, 18, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .lang-choice-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      border-color: var(--accent-primary);
+      box-shadow: 0 22px 44px rgba(20, 45, 28, 0.32);
+    }
+
+    .lang-choice-card:active {
+      transform: scale(0.98);
+      border-color: #f59e0b;
+    }
+
+    /* =========================================================================
+       FULL-SCREEN HALLWAY CLASSROOM WINDOW WELCOME SCREEN (GRADE BAND SELECTOR)
        ========================================================================= */
     #welcome-hallway-screen {
       position: fixed;
@@ -167,7 +232,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: clamp(2.5rem, 6vh, 4.5rem);
+      padding-top: clamp(3.2rem, 7vh, 5rem);
       overflow: hidden;
       transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: 50% 42%;
@@ -755,6 +820,139 @@
     </section>
 
     <!-- =====================================================================
+         NEW: FULL-SCREEN LANGUAGE SELECTOR SCREEN (BEFORE GRADE SELECTION)
+         ===================================================================== -->
+    <section id="language-selector-screen" aria-label="Choose Display Language / 表示言語を選択">
+      <div class="w-full max-w-5xl flex flex-col items-center justify-center text-center my-auto">
+        <!-- Title Header Pill -->
+        <div class="px-6 sm:px-9 py-4 rounded-3xl border-2 shadow-2xl mb-5 sm:mb-7 backdrop-blur-md"
+             style="background: var(--card-bg); border-color: var(--card-border);">
+          <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-1.5"
+               style="background: var(--accent-soft); color: var(--accent-primary);">
+            <span>🌐 Language / 言語設定</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+            Choose Your Language • <span class="font-jp-heavy">表示言語を選ぼう</span>
+          </h1>
+          <p class="text-xs sm:text-sm font-medium opacity-80 mt-1">
+            You can switch languages anytime using the top bar • 画面上のボタンでいつでも変更できます
+          </p>
+        </div>
+
+        <!-- 3 Language Cards with Bilingual English & Japanese Explanations -->
+        <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-left">
+          <!-- Option 1: English -->
+          <button type="button"
+                  data-lang-choice="en"
+                  class="lang-choice-card p-5 sm:p-6 flex flex-col justify-between gap-3 group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-display font-bold shadow-inner bg-emerald-100/90 dark:bg-emerald-900/40 border border-emerald-300/70"
+                      style="color: var(--accent-primary);">
+                  EN
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold"
+                      style="background: var(--accent-soft); color: var(--accent-primary);">
+                  Standard
+                </span>
+              </div>
+
+              <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-tight mb-2"
+                  style="color: var(--accent-primary);">
+                English
+              </h2>
+
+              <p class="text-xs sm:text-sm font-medium leading-relaxed opacity-95 mb-2.5">
+                Standard English interface with natural classroom instructions and full labels (e.g., <em>"Proceed"</em>, <em>"Confirm"</em>, <em>"Tap a word card to start speaking"</em>).
+              </p>
+
+              <p class="text-xs font-medium leading-relaxed opacity-75 pt-2.5 border-t"
+                 style="border-color: var(--card-border);">
+                通常の英語表示です。標準的な英語のボタンや説明文で学習します。
+              </p>
+            </div>
+
+            <div class="pt-1 flex items-center justify-end text-xs sm:text-sm font-bold"
+                 style="color: var(--accent-primary);">
+              <span>Select English →</span>
+            </div>
+          </button>
+
+          <!-- Option 2: 簡単英語 (Easy English) -->
+          <button type="button"
+                  data-lang-choice="easy_en"
+                  class="lang-choice-card p-5 sm:p-6 flex flex-col justify-between gap-3 group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-inner bg-amber-100/90 dark:bg-amber-900/40 border border-amber-300/70">
+                  🌱
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">
+                  Easy English
+                </span>
+              </div>
+
+              <h2 class="font-jp-heavy text-2xl sm:text-[26px] font-black tracking-tight mb-2"
+                  style="color: var(--accent-primary);">
+                簡単英語
+              </h2>
+
+              <p class="text-xs sm:text-sm font-medium leading-relaxed opacity-95 mb-2.5">
+                Simplified, learner-friendly English using short, everyday words (e.g., <em>"Continue"</em> instead of <em>"Proceed"</em>, <em>"Check"</em> instead of <em>"Confirm"</em>, <em>"Tap card &amp; speak"</em>).
+              </p>
+
+              <p class="text-xs font-medium leading-relaxed opacity-75 pt-2.5 border-t"
+                 style="border-color: var(--card-border);">
+                わかりやすい簡単な英単語を使った表示です（例：<em>Proceed → Continue</em>、<em>Confirm → Check</em>）。英語に慣れていない児童・生徒でも直感的に操作できます。
+              </p>
+            </div>
+
+            <div class="pt-1 flex items-center justify-end text-xs sm:text-sm font-bold"
+                 style="color: var(--accent-primary);">
+              <span>簡単英語で始める →</span>
+            </div>
+          </button>
+
+          <!-- Option 3: 日本語 (Japanese) -->
+          <button type="button"
+                  data-lang-choice="ja"
+                  class="lang-choice-card p-5 sm:p-6 flex flex-col justify-between gap-3 group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-chalk-jp font-bold shadow-inner bg-sky-100/90 dark:bg-sky-900/40 border border-sky-300/70"
+                      style="color: var(--accent-primary);">
+                  あ
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-200">
+                  Japanese
+                </span>
+              </div>
+
+              <h2 class="font-jp-heavy text-2xl sm:text-[26px] font-black tracking-tight mb-2"
+                  style="color: var(--accent-primary);">
+                日本語
+              </h2>
+
+              <p class="text-xs sm:text-sm font-medium leading-relaxed opacity-95 mb-2.5">
+                Full Japanese interface for all buttons, instructions, feedback messages, and help guides (while keeping target English phonics words and sentences intact).
+              </p>
+
+              <p class="text-xs font-medium leading-relaxed opacity-75 pt-2.5 border-t"
+                 style="border-color: var(--card-border);">
+                ボタン・案内メッセージ・ヘルプ画面をすべて日本語で表示します（発音練習する英単語や英文はそのまま英語で表示されます）。
+              </p>
+            </div>
+
+            <div class="pt-1 flex items-center justify-end text-xs sm:text-sm font-bold"
+                 style="color: var(--accent-primary);">
+              <span>日本語で始める →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
          INITIAL FULL-SCREEN HALLWAY CLASSROOM WINDOW WELCOME SELECTOR
          ===================================================================== -->
     <section id="welcome-hallway-screen" aria-label="Welcome to Phonics Checker">
@@ -951,19 +1149,45 @@
         <line x1="0" y1="864" x2="1600" y2="864" stroke="#5e3210" stroke-width="4" />
       </svg>
 
-      <!-- Floating Top-Right Quick Controls on Welcome Screen -->
-      <div class="fixed top-4 right-4 z-20 flex items-center gap-2">
+      <!-- Floating Top-Right Quick Controls on Welcome Screen (Language Switcher + Mute + Theme + Help) -->
+      <div class="fixed top-3.5 right-3.5 z-20 flex items-center gap-1.5 sm:gap-2">
+        <!-- 3-Way Language Pill Switcher -->
+        <div class="flex items-center p-0.5 rounded-full border shadow-md"
+             style="background: var(--card-bg); border-color: var(--card-border);"
+             role="group" aria-label="Language Switcher">
+          <button type="button" data-lang-pill="en"
+                  class="lang-pill-btn px-2.5 py-1 rounded-full text-xs font-bold transition">
+            EN
+          </button>
+          <button type="button" data-lang-pill="easy_en"
+                  class="lang-pill-btn px-2.5 py-1 rounded-full text-xs font-jp-heavy font-bold transition">
+            簡単EN
+          </button>
+          <button type="button" data-lang-pill="ja"
+                  class="lang-pill-btn px-2.5 py-1 rounded-full text-xs font-jp-heavy font-bold transition">
+            日本語
+          </button>
+        </div>
+
         <button id="btn-hw-mute" type="button"
-                class="w-10 h-10 rounded-full text-base border transition flex items-center justify-center shadow-md hover:opacity-90 active:scale-95"
+                class="w-9 h-9 rounded-full text-base border transition flex items-center justify-center shadow-md hover:opacity-90 active:scale-95"
                 style="background: var(--card-bg); border-color: var(--card-border);"
                 title="Mute Sound Effects">
           <span id="hw-mute-icon">🔊</span>
         </button>
+
         <button id="btn-hw-theme" type="button"
-                class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition flex items-center gap-2 shadow-md hover:opacity-90 active:scale-95"
+                class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5 shadow-md hover:opacity-90 active:scale-95"
                 style="background: var(--card-bg); border-color: var(--card-border);">
           <span id="hw-theme-icon">☀️</span>
           <span id="hw-theme-label">Light</span>
+        </button>
+
+        <button id="btn-hw-help" type="button"
+                class="w-9 h-9 rounded-full text-sm font-display font-bold border transition flex items-center justify-center shadow-md hover:opacity-90 active:scale-95"
+                style="background: var(--card-bg); border-color: var(--card-border); color: var(--accent-primary);"
+                title="How to Use">
+          ?
         </button>
       </div>
 
@@ -976,12 +1200,12 @@
                style="background: var(--accent-soft); color: var(--accent-primary);">
             <span>あA Baro Phonics Check</span>
           </div>
-          <h1 class="font-display text-xl sm:text-3xl lg:text-[34px] font-bold tracking-tight leading-tight">
+          <h1 id="hw-welcome-title" class="font-display text-xl sm:text-3xl lg:text-[34px] font-bold tracking-tight leading-tight">
             Welcome to Phonics Checker, choose an option.
           </h1>
         </div>
 
-        <!-- Three Large Touch-Screen Grade Band Cards (Single-Line Titles) -->
+        <!-- Three Large Touch-Screen Grade Band Cards (Main Titles Always in Japanese) -->
         <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           <!-- Option 1: 小下（３・４年） -->
           <button type="button"
@@ -994,7 +1218,8 @@
                   style="color: var(--accent-primary);">
               小下（３・４年）
             </span>
-            <span class="mt-1.5 px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap"
+            <span id="tier-sub-lower_elem"
+                  class="mt-1.5 px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap"
                   style="background: var(--accent-soft);">
               Grades 3 &amp; 4
             </span>
@@ -1011,7 +1236,8 @@
                   style="color: var(--accent-primary);">
               小上（５・６）
             </span>
-            <span class="mt-1.5 px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap"
+            <span id="tier-sub-upper_elem"
+                  class="mt-1.5 px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap"
                   style="background: var(--accent-soft);">
               Grades 5 &amp; 6
             </span>
@@ -1028,7 +1254,8 @@
                   style="color: var(--accent-primary);">
               中学生
             </span>
-            <span class="mt-1.5 px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap"
+            <span id="tier-sub-jhs"
+                  class="mt-1.5 px-3.5 py-0.5 rounded-full text-xs sm:text-sm font-bold opacity-80 whitespace-nowrap"
                   style="background: var(--accent-soft);">
               Grades 7, 8 &amp; 9
             </span>
@@ -1045,7 +1272,7 @@
                     class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition hover:opacity-85 active:scale-95 flex items-center gap-1.5"
                     style="background: var(--accent-soft); border-color: var(--card-border); color: var(--accent-primary);">
               <span>←</span>
-              <span>Back</span>
+              <span id="hw-step2-back-label">Back</span>
             </button>
             <span id="hallway-step2-tier-badge"
                   class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-jp-heavy font-bold"
@@ -1055,10 +1282,10 @@
             <div class="w-16 hidden sm:block"></div>
           </div>
 
-          <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+          <h2 id="hw-step2-title" class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
             Choose your grade!
           </h2>
-          <p class="text-xs sm:text-sm font-medium opacity-75 mt-0.5">
+          <p id="hw-step2-subtitle" class="text-xs sm:text-sm font-medium opacity-75 mt-0.5">
             Tap your grade card to enter the classroom
           </p>
         </div>
@@ -1207,32 +1434,50 @@
     <!-- =====================================================================
          PERSISTENT TOP APPLICATION BAR
          ===================================================================== -->
-    <header id="top-bar" class="px-3 sm:px-6 flex items-center justify-between gap-2">
+    <header id="top-bar" class="px-2.5 sm:px-5 flex items-center justify-between gap-1.5">
       <button id="btn-home-logo" type="button"
-              class="flex items-center gap-2.5 text-left cursor-pointer rounded-xl px-1.5 py-1 -ml-1.5 transition hover:opacity-85 active:scale-95"
+              class="flex items-center gap-2 text-left cursor-pointer rounded-xl px-1.5 py-1 -ml-1 transition hover:opacity-85 active:scale-95 min-w-0"
               title="Return to Grade Selector / Main Page">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm text-white font-display font-bold text-lg"
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm text-white font-display font-bold text-lg flex-shrink-0"
              style="background: var(--accent-primary);">
           <span>あA</span>
         </div>
-        <div class="flex flex-col">
-          <h1 class="font-display font-bold text-base sm:text-lg leading-tight tracking-tight">
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-display font-bold text-sm sm:text-lg leading-tight tracking-tight truncate">
             Baro Phonics Check
           </h1>
-          <span class="text-[11px] font-medium opacity-75 hidden sm:inline">
+          <span id="topbar-subtitle" class="text-[11px] font-medium opacity-75 hidden md:inline truncate">
             Grades 3–9 Interactive Pronunciation Studio
           </span>
         </div>
       </button>
 
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <!-- Persistent 3-Way Language Toggle (EN / 簡単EN / 日本語) -->
+        <div class="flex items-center p-0.5 rounded-full border shadow-sm"
+             style="background: var(--card-bg); border-color: var(--card-border);"
+             role="group" aria-label="Language Toggle">
+          <button type="button" data-lang-pill="en"
+                  class="lang-pill-btn px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition">
+            EN
+          </button>
+          <button type="button" data-lang-pill="easy_en"
+                  class="lang-pill-btn px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-jp-heavy font-bold transition">
+            簡単EN
+          </button>
+          <button type="button" data-lang-pill="ja"
+                  class="lang-pill-btn px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-jp-heavy font-bold transition">
+            日本語
+          </button>
+        </div>
+
         <!-- Teacher Mode Trigger (PIN Protected) -->
         <button id="btn-teacher-open" type="button"
-                class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5 shadow-sm hover:opacity-90 active:scale-95"
+                class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition flex items-center gap-1 shadow-sm hover:opacity-90 active:scale-95"
                 style="background: var(--card-bg); border-color: var(--card-border); color: var(--accent-primary);"
                 title="Teacher Studio (PIN Required)">
           <span class="text-sm leading-none">📚</span>
-          <span>Teacher</span>
+          <span id="topbar-teacher-label" class="hidden sm:inline">Teacher</span>
         </button>
 
         <!-- Sound Mute / Unmute Toggle (Icon Only) -->
@@ -1246,11 +1491,11 @@
 
         <!-- Light / Dark Mode Toggle Switch -->
         <button id="btn-theme-toggle" type="button"
-                class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5 shadow-sm hover:opacity-90"
+                class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5 shadow-sm hover:opacity-90"
                 style="background: var(--card-bg); border-color: var(--card-border);"
                 aria-label="Toggle Light or Dark theme">
           <span id="theme-icon" class="text-base leading-none">☀️</span>
-          <span id="theme-label">Light</span>
+          <span id="theme-label" class="hidden sm:inline">Light</span>
         </button>
 
         <!-- Help / How to Use Modal Trigger -->
@@ -1280,9 +1525,10 @@
                     style="border-color: var(--card-border); background: var(--accent-soft); color: var(--accent-primary);"
                     title="Back to Grade Group Selector">
               <span>←</span>
-              <span>Menu</span>
+              <span id="desk-sidebar-menu-label">Menu</span>
             </button>
-            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider opacity-85"
+            <span id="desk-sidebar-grade-heading"
+                  class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider opacity-85"
                   style="color: var(--accent-primary);">
               Grade
             </span>
@@ -1296,7 +1542,8 @@
         <!-- RIGHT SIDE: INSTRUCTION HEADER + 3-COLUMN ASSIGNMENT GRID -->
         <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
           <div class="flex items-center justify-between gap-2 mb-2 flex-shrink-0">
-            <div class="px-3.5 py-1.5 rounded-2xl backdrop-blur-md border text-xs sm:text-sm font-semibold truncate"
+            <div id="desk-instruction-banner"
+                 class="px-3.5 py-1.5 rounded-2xl backdrop-blur-md border text-xs sm:text-sm font-semibold truncate"
                  style="background: var(--card-bg); border-color: var(--card-border);">
               Tap an assignment card to step up to the blackboard
             </div>
@@ -1321,7 +1568,7 @@
 
         <div class="px-4 py-1 rounded-full text-xs font-bold tracking-wide shadow-inner"
              style="background: rgba(255, 248, 231, 0.85); color: #5c3a18;">
-          Student Desk • <span id="desk-grade-indicator">Grade 5</span>
+          <span id="desk-footer-label">Student Desk</span> • <span id="desk-grade-indicator">Grade 5</span>
         </div>
 
         <div class="hidden sm:flex items-center gap-1.5 opacity-90">
@@ -1351,7 +1598,8 @@
         </div>
 
         <div class="text-center mb-5">
-          <div class="inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-1"
+          <div id="preview-modal-badge-label"
+               class="inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-1"
                style="background: var(--accent-soft); color: var(--accent-primary);">
             Target Lesson
           </div>
@@ -1376,7 +1624,7 @@
           <button id="btn-modal-proceed" type="button"
                   class="py-3.5 px-4 rounded-2xl font-bold text-sm sm:text-base text-white shadow-lg transition hover:opacity-95 active:scale-95 flex items-center justify-center gap-2"
                   style="background: var(--accent-primary);">
-            <span>Proceed</span>
+            <span id="btn-modal-proceed-text">Proceed</span>
             <span>→</span>
           </button>
         </div>
@@ -1420,7 +1668,7 @@
                         <span id="board-progress-text" class="text-base font-semibold text-emerald-200">
                           0 out of 6
                         </span>
-                        <span class="text-xs text-white/65">words pronounced</span>
+                        <span id="board-progress-unit" class="text-xs text-white/65">words pronounced</span>
                         <div id="score-hanamaru-slot" class="hidden w-9 h-9"></div>
                       </div>
                     </div>
@@ -1446,7 +1694,7 @@
                       </div>
 
                       <div class="flex items-baseline gap-2 overflow-hidden">
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex-shrink-0">
+                        <span id="mic-output-label" class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex-shrink-0">
                           Mic Output:
                         </span>
                         <span id="micOutputBox" class="empty text-base font-medium text-white line-clamp-2 leading-snug italic">
@@ -1477,7 +1725,7 @@
                 <div id="board-bottom-nav" class="hidden pt-1 flex items-center justify-center">
                   <button id="btn-back-to-assignments" type="button"
                           class="px-7 py-2.5 rounded-full font-display font-bold text-base text-slate-900 bg-amber-300 hover:bg-amber-200 shadow-lg transition transform hover:scale-105 flex items-center gap-2">
-                    <span>← Back to Assignments</span>
+                    <span id="btn-back-to-assignments-text">← Back to Assignments</span>
                   </button>
                 </div>
               </div>
@@ -1526,7 +1774,7 @@
            style="background: var(--card-bg); border-color: #e63946;">
         <div id="congrats-hanamaru-container" class="w-40 h-40 mx-auto mb-3 hanamaru-animate"></div>
 
-        <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight mb-2" style="color: #e63946;">
+        <h2 id="congrats-title" class="font-display text-4xl sm:text-5xl font-bold tracking-tight mb-2" style="color: #e63946;">
           Congratulations!
         </h2>
         <p id="congrats-subtext" class="text-base sm:text-lg font-semibold opacity-85 mb-7">
@@ -1559,10 +1807,10 @@
              style="background: var(--accent-primary);">
           📚
         </div>
-        <h2 class="font-display text-2xl font-bold" style="color: var(--accent-primary);">
+        <h2 id="pin-modal-title" class="font-display text-2xl font-bold" style="color: var(--accent-primary);">
           Teacher Studio Access
         </h2>
-        <p class="text-xs sm:text-sm opacity-80 mt-1 mb-4">
+        <p id="pin-modal-subtitle" class="text-xs sm:text-sm opacity-80 mt-1 mb-4">
           Enter the 4-digit Teacher PIN to manage CSVs and lessons
         </p>
 
@@ -1600,7 +1848,7 @@
           <button id="btn-pin-submit" type="button"
                   class="py-2.5 px-4 rounded-2xl font-bold text-sm text-white shadow transition hover:opacity-95"
                   style="background: var(--accent-primary);">
-            Unlock
+            Confirm
           </button>
         </div>
       </div>
@@ -1622,21 +1870,28 @@
               📚
             </div>
             <div>
-              <h2 class="font-display text-xl sm:text-2xl font-bold leading-tight" style="color: var(--accent-primary);">
+              <h2 id="teacher-studio-title" class="font-display text-xl sm:text-2xl font-bold leading-tight" style="color: var(--accent-primary);">
                 Teacher Studio — Content &amp; CSV Manager
               </h2>
-              <p class="text-xs opacity-75">
-                Upload CSVs, create or edit lessons, and download a self-contained HTML file to paste into Google Sites Embed
+              <p id="teacher-studio-subtitle" class="text-xs opacity-75">
+                Upload CSVs, create or edit lessons, and download a self-contained HTML file to host on GitHub Pages
               </p>
             </div>
           </div>
 
           <div class="flex items-center gap-2">
+            <!-- Teacher UI Specific Help Button -->
+            <button id="btn-teacher-help" type="button"
+                    class="w-9 h-9 rounded-full border-2 flex items-center justify-center font-display font-bold text-base transition hover:opacity-85 active:scale-95"
+                    style="border-color: var(--accent-primary); color: var(--accent-primary);"
+                    title="Teacher Studio Guide">
+              ?
+            </button>
             <button id="btn-save-html-export" type="button"
                     class="px-4 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm text-white shadow-md transition hover:opacity-95 active:scale-95 flex items-center gap-1.5"
                     style="background: var(--accent-primary);">
               <span>💾</span>
-              <span>Save &amp; Download HTML</span>
+              <span id="btn-save-html-text">Save &amp; Download HTML</span>
             </button>
             <button id="btn-teacher-close" type="button"
                     class="w-9 h-9 rounded-full border flex items-center justify-center font-bold hover:opacity-80">
@@ -1649,7 +1904,7 @@
         <div class="py-3 px-3.5 my-2.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2.5 flex-shrink-0"
              style="background: var(--accent-soft); border-color: var(--card-border);">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-primary);">
+            <span id="teacher-csv-tools-label" class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-primary);">
               CSV Tools (Appends to Existing):
             </span>
             <button id="btn-dl-csv-elem" type="button"
@@ -1664,7 +1919,7 @@
             </button>
             <label class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm cursor-pointer hover:opacity-95 active:scale-95 inline-flex items-center gap-1.5"
                    style="background: var(--accent-primary);">
-              <span>📤 Upload CSV (Append)</span>
+              <span id="btn-upload-csv-text">📤 Upload CSV (Append)</span>
               <input id="teacher-csv-file-input" type="file" accept=".csv,.txt" class="hidden" />
             </label>
           </div>
@@ -1709,17 +1964,17 @@
     </div>
 
     <!-- =====================================================================
-         HTML EXPORT & GOOGLE SITES EMBED CONFIRMATION MODAL
+         HTML EXPORT CONFIRMATION MODAL
          ===================================================================== -->
     <div id="export-confirm-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4"
          style="background: var(--modal-backdrop); backdrop-filter: blur(6px);">
       <div class="teacher-surface-card w-full max-w-lg rounded-3xl p-6 shadow-2xl border-2"
            style="border-color: var(--accent-primary);">
-        <h3 class="font-display text-2xl font-bold mb-1" style="color: var(--accent-primary);">
+        <h3 id="export-modal-title" class="font-display text-2xl font-bold mb-1" style="color: var(--accent-primary);">
           ✅ Updated HTML Saved!
         </h3>
-        <p class="text-xs sm:text-sm opacity-85 mb-4">
-          Your browser has downloaded <strong>baro_phonics_check.html</strong> with all custom lessons baked in. Open that file in a text editor, copy all of its HTML, and paste it directly into Google Sites' <strong>Embed → Embed code</strong> block!
+        <p id="export-modal-body" class="text-xs sm:text-sm opacity-85 mb-4">
+          Your browser has downloaded <strong>baro_phonics_check.html</strong> with all custom lessons baked in. Rename it to <strong>index.html</strong> to upload to GitHub Pages, or paste the code into your site!
         </p>
 
         <div class="flex justify-end gap-2.5 mt-5">
@@ -1738,9 +1993,9 @@
     </div>
 
     <!-- =====================================================================
-         HELP / HOW TO USE MODAL (DYNAMICALLY TAILORED TO CURRENT PAGE)
+         HELP / HOW TO USE MODAL (DYNAMICALLY TAILORED TO GRADE, ASSIGNMENT & TEACHER UI)
          ===================================================================== -->
-    <div id="help-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4"
+    <div id="help-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4"
          style="background: var(--modal-backdrop); backdrop-filter: blur(6px);"
          role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
       <div class="w-full max-w-xl max-h-[86vh] rounded-3xl p-5 sm:p-7 shadow-2xl border-2 flex flex-col overflow-hidden"
@@ -1776,7 +2031,7 @@
           </button>
         </div>
 
-        <div id="help-modal-body" class="flex-1 overflow-y-auto custom-scroll py-4 pr-1 space-y-4 text-sm sm:text-[15px] leading-relaxed">
+        <div id="help-modal-body" class="flex-1 overflow-y-auto custom-scroll py-4 pr-1 space-y-3.5 text-sm sm:text-[15px] leading-relaxed">
         </div>
 
         <div class="pt-3 border-t flex justify-end flex-shrink-0" style="border-color: var(--card-border);">
@@ -2130,7 +2385,7 @@
   </script>
 
   <!-- =======================================================================
-       APPLICATION JAVASCRIPT: CURRICULUM, SPEECH ENGINE, TEACHER MODE & SFX
+       APPLICATION JAVASCRIPT: CURRICULUM, I18N, SPEECH ENGINE, TEACHER MODE & SFX
        ======================================================================= -->
   <script>
     /**
@@ -2149,8 +2404,8 @@
         labelJp: "小下（３・４年）",
         emoji: "🌱",
         grades: [
-          { grade: 3, title: "Grade 3", jpSub: "小学３年生", emoji: "🐣" },
-          { grade: 4, title: "Grade 4", jpSub: "小学４年生", emoji: "🌻" }
+          { grade: 3, jpSub: "小学３年生", emoji: "🐣" },
+          { grade: 4, jpSub: "小学４年生", emoji: "🌻" }
         ]
       },
       upper_elem: {
@@ -2158,8 +2413,8 @@
         labelJp: "小上（５・６）",
         emoji: "🌿",
         grades: [
-          { grade: 5, title: "Grade 5", jpSub: "小学５年生", emoji: "✈️" },
-          { grade: 6, title: "Grade 6", jpSub: "小学６年生", emoji: "🚀" }
+          { grade: 5, jpSub: "小学５年生", emoji: "✈️" },
+          { grade: 6, jpSub: "小学６年生", emoji: "🚀" }
         ]
       },
       jhs: {
@@ -2167,12 +2422,395 @@
         labelJp: "中学生",
         emoji: "🌳",
         grades: [
-          { grade: 7, title: "Grade 7", jpSub: "中学１年生", emoji: "📘" },
-          { grade: 8, title: "Grade 8", jpSub: "中学２年生", emoji: "📗" },
-          { grade: 9, title: "Grade 9", jpSub: "中学３年生", emoji: "🎓" }
+          { grade: 7, jpSub: "中学１年生", emoji: "📘" },
+          { grade: 8, jpSub: "中学２年生", emoji: "📗" },
+          { grade: 9, jpSub: "中学３年生", emoji: "🎓" }
         ]
       }
     };
+
+    /**
+     * =========================================================================
+     * 2. MULTI-LANGUAGE UI DICTIONARY (ENGLISH / 簡単英語 / 日本語)
+     * =========================================================================
+     */
+    const I18N = {
+      en: {
+        topbarSubtitle: "Grades 3–9 Interactive Pronunciation Studio",
+        teacherBtn: "Teacher",
+        themeLight: "Light",
+        themeDark: "Dark",
+        muteTitle: "Mute Sound Effects",
+        unmuteTitle: "Unmute Sound Effects",
+        helpTitle: "How to Use",
+
+        hwWelcomeTitle: "Welcome to Phonics Checker, choose an option.",
+        tierSubLower: "Grades 3 & 4",
+        tierSubUpper: "Grades 5 & 6",
+        tierSubJhs: "Grades 7, 8 & 9",
+        hwBack: "Back",
+        hwStep2Title: "Choose your grade!",
+        hwStep2Subtitle: "Tap your grade card to enter the classroom",
+        gradeLabel: (g) => `Grade ${g}`,
+        gradeShortLabel: (g) => `Grade ${g}`,
+        lessonCount: (n) => `${n} ${n === 1 ? "Lesson" : "Lessons"}`,
+
+        entranceKickerLower: "小下（３・４年） • Phonics Garden",
+        entranceTitleLower: (g) => `Grade ${g} • Let's Have Fun!`,
+        entranceKickerUpper: "小上（５・６） • Sky Adventure",
+        entranceTitleUpper: (g) => `Grade ${g} • Ready to Speak!`,
+        entranceKickerJhs: "中学生 • Reading & Dialogue",
+        entranceTitleJhs: (g) => `Grade ${g} • Let's Begin!`,
+
+        deskMenuBtn: "Menu",
+        deskGradeHeading: "Grade",
+        deskInstruction: "Tap an assignment card to step up to the blackboard",
+        deskFooterLabel: "Student Desk",
+        deskEmptyTitle: (g) => `No assignments in Grade ${g} yet`,
+        deskEmptyHint: "Click 📚 Teacher in the top bar to upload a CSV or create a new lesson!",
+
+        previewBadge: "Target Lesson",
+        previewCountWords: (n) => `${n} Target Words • Tap-to-Speak Blackboard Practice`,
+        previewCountDialogue: (n) => `${n} Sentences • Dialogue Reading Practice`,
+        previewBack: "Go Back",
+        previewProceed: "Proceed",
+
+        boardProgressWords: (done, total) => `${done} out of ${total}`,
+        boardUnitWords: "words pronounced",
+        boardProgressDialogue: (done, total) => `${done} out of ${total}`,
+        boardUnitDialogue: "sentences pronounced",
+        pillTapWord: "Tap a word card",
+        pillTapSentence: "Tap a sentence box",
+        pillTargetWord: (w) => `Target: "${w}"`,
+        pillTargetSentence: (i, spk) => `Sentence ${i} (${spk})`,
+        pillMatchedWord: (w) => `Matched "${w}"!`,
+        pillCompletedSentence: (i) => `Completed Sentence ${i}!`,
+        micIdle: "Mic Idle",
+        micListening: (s) => (s > 0 ? `Listening (${s}s)` : "Listening"),
+        micOutputLabel: "Mic Output:",
+        micPromptWord: "Tap a word card below to start speaking",
+        micPromptDialogue: "Tap a sentence box below to read aloud",
+        micListeningText: "Listening...",
+        micPausedWord: "Mic paused — tap a word card to speak",
+        micPausedDialogue: "Mic paused — tap a sentence box to speak",
+        micTimedOutWord: (s) => `Mic auto-stopped after ${s}s — tap a card to speak`,
+        micTimedOutDialogue: (s) => `Mic auto-stopped after ${s}s — tap a sentence box to speak`,
+        micUnavailable: "Speech recognition unavailable in this browser",
+        micNoDevice: "No microphone found — check your device",
+        micNetwork: "Speech service unreachable — check the internet connection",
+        micBlockedIframe: "Mic blocked by Google Sites embed",
+        micBlockedIframeHint: "Reload & tap Start ↗ to open in a new tab for mic access",
+        micBlockedSettings: "Allow Mic in browser / iPad Settings",
+        micBlockedSettingsHint: "Enable Microphone & Dictation in browser/iPad Settings",
+        matchSpeakNow: "Speak now...",
+        matchTimedOut: "Mic timed out",
+        matchNoSpeech: "No speech heard — try again",
+        matchGreat: "Great job! ✓",
+        matchAlmost: "Almost! Try again ▲",
+        matchReread: (suffix) => `Re-read whole sentence${suffix}`,
+        noteExtraWord: "+ extra word",
+        noteSkippedWord: "- skipped word",
+
+        cardBadgeListening: "Listening",
+        cardBadgeGreat: "✓ Great!",
+        cardBadgeTryAgain: "▲ Try Again",
+        cardBadgeTapSpeak: "Tap Card to Speak",
+        cardSubActive: "Say the word out loud now!",
+        cardSubIdle: "Tap card to check pronunciation",
+        cardTimerActive: "Mic Active",
+        cardTimerLeft: (s) => `${s}s left`,
+
+        rowLineLabel: (i) => `Line ${i}`,
+        rowBadgeRetryAll: "▲ Retry All",
+        rowBadgeListening: "Listening...",
+        rowBadgeTapRead: "Tap to Read",
+        rowBadgeExtra: "+ Extra word spoken",
+        rowBadgeOmitted: "− Word skipped",
+        rowTimerActive: "Mic Active — Read the sentence aloud",
+        boardBackAssignments: "← Back to Assignments",
+
+        congratsTitle: "Congratulations!",
+        congratsSubWords: (n) => `Amazing job! You pronounced all ${n} phonics words!`,
+        congratsSubDialogue: (n) => `Amazing job! You pronounced all ${n} sentences!`,
+        congratsReview: "Review This Page",
+        congratsMain: "Go Back to Main Page",
+
+        pinTitle: "Teacher Studio Access",
+        pinSubtitle: "Enter the 4-digit Teacher PIN to manage CSVs and lessons",
+        pinError: "Incorrect PIN. Try again.",
+        pinClear: "Clear",
+        pinCancel: "Cancel",
+        pinConfirm: "Confirm",
+
+        teacherStudioTitle: "Teacher Studio — Content & CSV Manager",
+        teacherStudioSubtitle: "Upload CSVs, create or edit lessons, and download a self-contained HTML file",
+        teacherSaveHtml: "Save & Download HTML",
+        teacherCsvLabel: "CSV Tools (Appends to Existing):",
+        teacherSampleElem: "⬇ Sample Elementary CSV",
+        teacherSampleJhs: "⬇ Sample Junior High CSV",
+        teacherUploadCsv: "📤 Upload CSV (Append)",
+        teacherNewWord: "+ Word Set",
+        teacherNewDialogue: "+ Dialogue",
+        exportTitle: "✅ Updated HTML Saved!",
+        exportBody: "Your browser has downloaded <strong>baro_phonics_check.html</strong> with all custom lessons baked in. Rename it to <strong>index.html</strong> to upload to GitHub Pages, or paste the code into your site!",
+        exportCopy: "Copy Full HTML to Clipboard",
+        exportCopied: "Copied!",
+        exportDone: "Done",
+        helpGotIt: "Got It!"
+      },
+
+      easy_en: {
+        topbarSubtitle: "Grades 3–9 English Speaking Practice",
+        teacherBtn: "Teacher",
+        themeLight: "Light",
+        themeDark: "Dark",
+        muteTitle: "Mute Sound",
+        unmuteTitle: "Sound On",
+        helpTitle: "Help",
+
+        hwWelcomeTitle: "Welcome to Phonics Checker! Pick your school.",
+        tierSubLower: "Grade 3 & 4",
+        tierSubUpper: "Grade 5 & 6",
+        tierSubJhs: "Grade 7, 8 & 9",
+        hwBack: "Back",
+        hwStep2Title: "Pick your grade!",
+        hwStep2Subtitle: "Tap your grade to start",
+        gradeLabel: (g) => `Grade ${g}`,
+        gradeShortLabel: (g) => `Grade ${g}`,
+        lessonCount: (n) => `${n} ${n === 1 ? "Set" : "Sets"}`,
+
+        entranceKickerLower: "小下（３・４年） • Phonics Fun",
+        entranceTitleLower: (g) => `Grade ${g} • Let's Play!`,
+        entranceKickerUpper: "小上（５・６） • Word Adventure",
+        entranceTitleUpper: (g) => `Grade ${g} • Let's Speak!`,
+        entranceKickerJhs: "中学生 • Reading Practice",
+        entranceTitleJhs: (g) => `Grade ${g} • Let's Start!`,
+
+        deskMenuBtn: "Menu",
+        deskGradeHeading: "Grade",
+        deskInstruction: "Tap a card to go to the board",
+        deskFooterLabel: "My Desk",
+        deskEmptyTitle: (g) => `No lessons in Grade ${g} yet`,
+        deskEmptyHint: "Tap 📚 Teacher at the top to add lessons!",
+
+        previewBadge: "Today's Lesson",
+        previewCountWords: (n) => `${n} Words • Tap and Speak Practice`,
+        previewCountDialogue: (n) => `${n} Lines • Reading Practice`,
+        previewBack: "Back",
+        previewProceed: "Continue",
+
+        boardProgressWords: (done, total) => `${done} of ${total}`,
+        boardUnitWords: "words done",
+        boardProgressDialogue: (done, total) => `${done} of ${total}`,
+        boardUnitDialogue: "lines done",
+        pillTapWord: "Tap a word",
+        pillTapSentence: "Tap a line",
+        pillTargetWord: (w) => `Say: "${w}"`,
+        pillTargetSentence: (i, spk) => `Line ${i} (${spk})`,
+        pillMatchedWord: (w) => `Good job! "${w}"`,
+        pillCompletedSentence: (i) => `Line ${i} done!`,
+        micIdle: "Mic Off",
+        micListening: (s) => (s > 0 ? `Listening (${s}s)` : "Listening"),
+        micOutputLabel: "You said:",
+        micPromptWord: "Tap a word below and speak",
+        micPromptDialogue: "Tap a line below and read",
+        micListeningText: "Speak now...",
+        micPausedWord: "Stopped — tap a word to try",
+        micPausedDialogue: "Stopped — tap a line to try",
+        micTimedOutWord: (s) => `Time up (${s}s) — tap a word again`,
+        micTimedOutDialogue: (s) => `Time up (${s}s) — tap a line again`,
+        micUnavailable: "Mic not supported in this browser",
+        micNoDevice: "No mic found — check your device",
+        micNetwork: "No internet for speech — check your Wi-Fi",
+        micBlockedIframe: "Mic blocked in embed",
+        micBlockedIframeHint: "Reload and tap Start ↗ to open in a new tab",
+        micBlockedSettings: "Turn on Mic in iPad Settings",
+        micBlockedSettingsHint: "Allow Microphone & Dictation in Settings",
+        matchSpeakNow: "Speak now!",
+        matchTimedOut: "Time up",
+        matchNoSpeech: "No voice heard — try again",
+        matchGreat: "Great! ✓",
+        matchAlmost: "Try again ▲",
+        matchReread: (suffix) => `Read the whole line again${suffix}`,
+        noteExtraWord: "+ extra word",
+        noteSkippedWord: "- missed word",
+
+        cardBadgeListening: "Listening",
+        cardBadgeGreat: "✓ Good!",
+        cardBadgeTryAgain: "▲ Try Again",
+        cardBadgeTapSpeak: "Tap & Speak",
+        cardSubActive: "Say the word now!",
+        cardSubIdle: "Tap card to check",
+        cardTimerActive: "Mic On",
+        cardTimerLeft: (s) => `${s}s`,
+
+        rowLineLabel: (i) => `Line ${i}`,
+        rowBadgeRetryAll: "▲ Try Again",
+        rowBadgeListening: "Listening...",
+        rowBadgeTapRead: "Tap & Read",
+        rowBadgeExtra: "+ Extra word",
+        rowBadgeOmitted: "− Missed word",
+        rowTimerActive: "Mic On — Read the line",
+        boardBackAssignments: "← Back to Lessons",
+
+        congratsTitle: "Awesome Job!",
+        congratsSubWords: (n) => `Great work! You said all ${n} words!`,
+        congratsSubDialogue: (n) => `Great work! You read all ${n} lines!`,
+        congratsReview: "Check This Page",
+        congratsMain: "Back to Home",
+
+        pinTitle: "Teacher Access",
+        pinSubtitle: "Enter the 4-digit PIN to edit lessons",
+        pinError: "Wrong PIN. Try again.",
+        pinClear: "Clear",
+        pinCancel: "Back",
+        pinConfirm: "Check",
+
+        teacherStudioTitle: "Teacher Studio — Lesson & CSV Manager",
+        teacherStudioSubtitle: "Upload CSV files, edit lessons, and save the HTML file",
+        teacherSaveHtml: "Save HTML",
+        teacherCsvLabel: "CSV Tools (Adds to List):",
+        teacherSampleElem: "⬇ Elementary Sample CSV",
+        teacherSampleJhs: "⬇ Junior High Sample CSV",
+        teacherUploadCsv: "📤 Upload CSV",
+        teacherNewWord: "+ Word Set",
+        teacherNewDialogue: "+ Dialogue",
+        exportTitle: "✅ HTML File Saved!",
+        exportBody: "Your browser saved <strong>baro_phonics_check.html</strong>. Rename it to <strong>index.html</strong> for GitHub Pages!",
+        exportCopy: "Copy HTML Code",
+        exportCopied: "Copied!",
+        exportDone: "OK",
+        helpGotIt: "OK, Got It!"
+      },
+
+      ja: {
+        topbarSubtitle: "小学3年〜中学3年 英語発音練習スタジオ",
+        teacherBtn: "先生用",
+        themeLight: "昼モード",
+        themeDark: "夜モード",
+        muteTitle: "効果音を消す",
+        unmuteTitle: "効果音を鳴らす",
+        helpTitle: "使い方ガイド",
+
+        hwWelcomeTitle: "Phonics Checker へようこそ！学年グループを選んでね。",
+        tierSubLower: "小学3・4年生",
+        tierSubUpper: "小学5・6年生",
+        tierSubJhs: "中学1・2・3年生",
+        hwBack: "もどる",
+        hwStep2Title: "学年を選んでね！",
+        hwStep2Subtitle: "学年カードをタップして教室に入ろう",
+        gradeLabel: (g) => `${g}年生`,
+        gradeShortLabel: (g) => `${g}年`,
+        lessonCount: (n) => `${n} レッスン`,
+
+        entranceKickerLower: "小下（３・４年） • フォニックス広場",
+        entranceTitleLower: (g) => `${g}年生 • たのしく練習しよう！`,
+        entranceKickerUpper: "小上（５・６） • ことばの冒険",
+        entranceTitleUpper: (g) => `${g}年生 • 声に出してみよう！`,
+        entranceKickerJhs: "中学生 • リーディング＆対話練習",
+        entranceTitleJhs: (g) => `${g}年生 • さあ始めよう！`,
+
+        deskMenuBtn: "メニュー",
+        deskGradeHeading: "学年",
+        deskInstruction: "課題カードをタップして黒板の前に立とう！",
+        deskFooterLabel: "学習デスク",
+        deskEmptyTitle: (g) => `${g}年生の課題はまだありません`,
+        deskEmptyHint: "画面上の「📚 先生用」からCSVをアップロードまたは作成できます。",
+
+        previewBadge: "今回のレッスン",
+        previewCountWords: (n) => `全 ${n} 単語 • タップして発音練習`,
+        previewCountDialogue: (n) => `全 ${n} 文 • 音読・対話リーディング練習`,
+        previewBack: "もどる",
+        previewProceed: "すすむ",
+
+        boardProgressWords: (done, total) => `${total} 単語中 ${done}`,
+        boardUnitWords: "単語クリア",
+        boardProgressDialogue: (done, total) => `${total} 文中 ${done}`,
+        boardUnitDialogue: "文クリア",
+        pillTapWord: "単語カードをタップ",
+        pillTapSentence: "文のボックスをタップ",
+        pillTargetWord: (w) => `目標: 「${w}」`,
+        pillTargetSentence: (i, spk) => `第${i}文 (${spk})`,
+        pillMatchedWord: (w) => `「${w}」クリア！`,
+        pillCompletedSentence: (i) => `第${i}文 クリア！`,
+        micIdle: "マイク待機中",
+        micListening: (s) => (s > 0 ? `聞き取り中 (${s}秒)` : "聞き取り中"),
+        micOutputLabel: "マイク認識:",
+        micPromptWord: "下の単語カードをタップして発音しよう",
+        micPromptDialogue: "下の文をタップして声に出して読もう",
+        micListeningText: "聞き取り中... 声に出してね",
+        micPausedWord: "一時停止 — 単語カードをタップして再開",
+        micPausedDialogue: "一時停止 — 文をタップして再開",
+        micTimedOutWord: (s) => `${s}秒経過で停止 — もう一度カードをタップしてね`,
+        micTimedOutDialogue: (s) => `${s}秒経過で停止 — もう一度文をタップしてね`,
+        micUnavailable: "このブラウザは音声認識に対応していません",
+        micNoDevice: "マイクが見つかりません — 端末を確認してください",
+        micNetwork: "音声認識サービスにつながりません — ネット接続を確認してください",
+        micBlockedIframe: "埋め込み画面ではマイクが制限されています",
+        micBlockedIframeHint: "再読み込みして「Start ↗」から新しいタブで開いてください",
+        micBlockedSettings: "ブラウザ／iPad設定でマイクを許可してください",
+        micBlockedSettingsHint: "iPadの「設定」からマイクと音声入力をオンにしてください",
+        matchSpeakNow: "今すぐ話してね！",
+        matchTimedOut: "時間切れ",
+        matchNoSpeech: "音声が聞こえませんでした — もう一回",
+        matchGreat: "よくできました！ ✓",
+        matchAlmost: "おしい！もう一回 ▲",
+        matchReread: (suffix) => `文全体をもう一度読んでみよう${suffix}`,
+        noteExtraWord: "+ 余分な単語",
+        noteSkippedWord: "- 抜けた単語",
+
+        cardBadgeListening: "聞き取り中",
+        cardBadgeGreat: "✓ できた！",
+        cardBadgeTryAgain: "▲ もう一回",
+        cardBadgeTapSpeak: "タップして発音",
+        cardSubActive: "この単語を声に出して言おう！",
+        cardSubIdle: "タップして発音をチェック",
+        cardTimerActive: "マイクON",
+        cardTimerLeft: (s) => `残り${s}秒`,
+
+        rowLineLabel: (i) => `第${i}文`,
+        rowBadgeRetryAll: "▲ もう一回",
+        rowBadgeListening: "聞き取り中...",
+        rowBadgeTapRead: "タップして音読",
+        rowBadgeExtra: "+ 余分な単語あり",
+        rowBadgeOmitted: "− 抜けた単語あり",
+        rowTimerActive: "マイクON — 文を声に出して読もう",
+        boardBackAssignments: "← 課題一覧にもどる",
+
+        congratsTitle: "おめでとう！クリア！",
+        congratsSubWords: (n) => `すごい！全 ${n} 単語の発音をクリアしました！`,
+        congratsSubDialogue: (n) => `すごい！全 ${n} 文の音読をクリアしました！`,
+        congratsReview: "このページを見直す",
+        congratsMain: "メイン画面にもどる",
+
+        pinTitle: "先生用スタジオ認証",
+        pinSubtitle: "CSVやレッスンを編集するには4桁のPINを入力してください",
+        pinError: "PINが違います。もう一度入力してください。",
+        pinClear: "クリア",
+        pinCancel: "もどる",
+        pinConfirm: "確定",
+
+        teacherStudioTitle: "先生用スタジオ — コンテンツ＆CSV管理",
+        teacherStudioSubtitle: "CSVの追加、レッスンの作成・編集、HTMLファイルの保存ができます",
+        teacherSaveHtml: "HTMLを保存・ダウンロード",
+        teacherCsvLabel: "CSVツール（既存データに追加）:",
+        teacherSampleElem: "⬇ 小学校サンプルCSV",
+        teacherSampleJhs: "⬇ 中学校サンプルCSV",
+        teacherUploadCsv: "📤 CSVアップロード（追加）",
+        teacherNewWord: "+ 単語セット追加",
+        teacherNewDialogue: "+ 対話・音読追加",
+        exportTitle: "✅ 更新版HTMLを保存しました！",
+        exportBody: "<strong>baro_phonics_check.html</strong> がダウンロードされました。GitHub Pages にアップロードする場合はファイル名を <strong>index.html</strong> に変更してください。",
+        exportCopy: "HTMLコードをコピー",
+        exportCopied: "コピーしました！",
+        exportDone: "完了",
+        helpGotIt: "わかった！"
+      }
+    };
+
+    function t() {
+      return I18N[state.language] || I18N.en;
+    }
 
     function isRunningInsideIframe() {
       try {
@@ -2218,7 +2856,6 @@
       const inlinePreviewBtn = document.getElementById("btn-splash-inline-preview");
       if (!splashEl || !launchLink) return;
 
-      // Only show the New-Tab Splash Screen when embedded inside an iframe (e.g., Google Sites)
       if (!isRunningInsideIframe()) {
         splashEl.classList.add("hidden-splash");
         return;
@@ -2245,7 +2882,6 @@
         }
       };
 
-      // Pre-populate the Blob URL immediately so iPadOS Safari/Chrome opens on synchronous tap
       refreshLaunchHref();
 
       launchLink.addEventListener("pointerdown", refreshLaunchHref);
@@ -2261,14 +2897,15 @@
 
     /**
      * =========================================================================
-     * 2. APPLICATION STATE
+     * 3. APPLICATION STATE & LANGUAGE APPLICATION ENGINE
      * =========================================================================
      */
     const state = {
+      language: "en", // 'en' | 'easy_en' | 'ja'
       theme: "light",
       selectedTier: "upper_elem",
       selectedGrade: 5,
-      currentPage: 0, // 0 = Welcome Hallway Screen, 1 = Student Desk, 2 = Blackboard
+      currentPage: -1, // -1 = Language Selector, 0 = Hallway Welcome Screen, 1 = Student Desk, 2 = Blackboard
       previewAssignment: null,
       currentAssignment: null,
       showJpHints: false,
@@ -2281,6 +2918,10 @@
       isListening: false,
       isMuted: false,
       recognition: null,
+      dialogueTranscript: "",
+      wordInterim: "",
+      dialogueIdleTimerId: null,
+      lastAbortAt: 0,
       audioCtx: null,
       micTimerId: null,
       micCountdownInterval: null,
@@ -2294,6 +2935,149 @@
       teacherSelectedIndex: 0,
       teacherSceneFilter: ""
     };
+
+    function setLanguage(langCode, closeSelectorScreen = false) {
+      if (!I18N[langCode]) langCode = "en";
+      state.language = langCode;
+      applyLanguageToUI();
+
+      if (closeSelectorScreen) {
+        const langScreen = document.getElementById("language-selector-screen");
+        if (langScreen && !langScreen.classList.contains("hidden-screen")) {
+          langScreen.classList.add("closing-lang");
+          setTimeout(() => {
+            langScreen.classList.add("hidden-screen");
+            langScreen.classList.remove("closing-lang");
+            state.currentPage = 0;
+          }, 420);
+        } else {
+          state.currentPage = 0;
+        }
+      }
+    }
+
+    function applyLanguageToUI() {
+      const L = t();
+
+      // Update active pill highlights across both top-bar and hallway quick controls
+      document.querySelectorAll(".lang-pill-btn").forEach((btn) => {
+        const code = btn.getAttribute("data-lang-pill");
+        const isActive = code === state.language;
+        if (isActive) {
+          btn.style.background = "var(--accent-primary)";
+          btn.style.color = "#ffffff";
+        } else {
+          btn.style.background = "transparent";
+          btn.style.color = "var(--text-main)";
+        }
+      });
+
+      // Top Bar
+      const setElText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      const setElHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+
+      setElText("topbar-subtitle", L.topbarSubtitle);
+      setElText("topbar-teacher-label", L.teacherBtn);
+      setElText("theme-label", state.theme === "dark" ? L.themeDark : L.themeLight);
+      setElText("hw-theme-label", state.theme === "dark" ? L.themeDark : L.themeLight);
+      syncMuteButtonsUI();
+
+      const helpBtn = document.getElementById("btn-help-open");
+      const hwHelpBtn = document.getElementById("btn-hw-help");
+      if (helpBtn) helpBtn.setAttribute("title", L.helpTitle);
+      if (hwHelpBtn) hwHelpBtn.setAttribute("title", L.helpTitle);
+
+      // Hallway Screen
+      setElText("hw-welcome-title", L.hwWelcomeTitle);
+      setElText("tier-sub-lower_elem", L.tierSubLower);
+      setElText("tier-sub-upper_elem", L.tierSubUpper);
+      setElText("tier-sub-jhs", L.tierSubJhs);
+      setElText("hw-step2-back-label", L.hwBack);
+      setElText("hw-step2-title", L.hwStep2Title);
+      setElText("hw-step2-subtitle", L.hwStep2Subtitle);
+
+      // Refresh Hallway Step 2 cards if visible
+      const stepGrades = document.getElementById("hallway-step-grades");
+      if (stepGrades && !stepGrades.classList.contains("hidden")) {
+        renderHallwayGradeCards(state.selectedTier);
+      }
+
+      // Desk Page
+      setElText("desk-sidebar-menu-label", L.deskMenuBtn);
+      setElText("desk-sidebar-grade-heading", L.deskGradeHeading);
+      setElText("desk-instruction-banner", L.deskInstruction);
+      setElText("desk-footer-label", L.deskFooterLabel);
+      setElText("desk-grade-indicator", L.gradeLabel(state.selectedGrade));
+      renderGradePills();
+      renderAssignmentGrid();
+
+      // Preview Modal
+      setElText("preview-modal-badge-label", L.previewBadge);
+      setElText("btn-modal-back", L.previewBack);
+      setElText("btn-modal-proceed-text", L.previewProceed);
+      if (state.previewAssignment) {
+        setElText("preview-modal-grade-badge", L.gradeLabel(state.selectedGrade));
+        const items = getAssignmentItems(state.previewAssignment);
+        setElText(
+          "preview-modal-count",
+          isDialogueAssignment(state.previewAssignment)
+            ? L.previewCountDialogue(items.length)
+            : L.previewCountWords(items.length)
+        );
+      }
+
+      // Blackboard View
+      setElText("mic-output-label", L.micOutputLabel);
+      setElText("btn-back-to-assignments-text", L.boardBackAssignments);
+      updateMicStatusUI();
+
+      if (state.currentAssignment) {
+        const isDialogue = isDialogueAssignment(state.currentAssignment);
+        const targetPill = document.getElementById("active-target-pill");
+        const micBox = document.getElementById("micOutputBox");
+        if (targetPill && state.activeWordIndex === null) {
+          targetPill.textContent = isDialogue ? L.pillTapSentence : L.pillTapWord;
+        }
+        if (micBox && micBox.classList.contains("empty") && !state.isListening) {
+          micBox.textContent = isDialogue ? L.micPromptDialogue : L.micPromptWord;
+        }
+        renderBlackboardWorkspace();
+      }
+
+      // Congrats Overlay
+      setElText("congrats-title", L.congratsTitle);
+      setElText("btn-review-page", L.congratsReview);
+      setElText("btn-congrats-main", L.congratsMain);
+
+      // PIN Modal & Teacher Studio
+      setElText("pin-modal-title", L.pinTitle);
+      setElText("pin-modal-subtitle", L.pinSubtitle);
+      setElText("btn-pin-clear", L.pinClear);
+      setElText("btn-pin-cancel", L.pinCancel);
+      setElText("btn-pin-submit", L.pinConfirm);
+
+      setElText("teacher-studio-title", L.teacherStudioTitle);
+      setElText("teacher-studio-subtitle", L.teacherStudioSubtitle);
+      setElText("btn-save-html-text", L.teacherSaveHtml);
+      setElText("teacher-csv-tools-label", L.teacherCsvLabel);
+      setElText("btn-dl-csv-elem", L.teacherSampleElem);
+      setElText("btn-dl-csv-jhs", L.teacherSampleJhs);
+      setElText("btn-upload-csv-text", L.teacherUploadCsv);
+      setElText("btn-teacher-new-word", L.teacherNewWord);
+      setElText("btn-teacher-new-dialogue", L.teacherNewDialogue);
+
+      setElText("export-modal-title", L.exportTitle);
+      setElHtml("export-modal-body", L.exportBody);
+      setElText("btn-copy-full-html", L.exportCopy);
+      setElText("btn-close-export-modal", L.exportDone);
+      setElText("btn-help-close", L.helpGotIt);
+    }
 
     function isDialogueAssignment(assignment) {
       return Boolean(
@@ -2311,7 +3095,7 @@
 
     /**
      * =========================================================================
-     * 3. THEME ENGINE (LIGHT DAYLIGHT / DARK TWILIGHT CLASSROOM & HALLWAY)
+     * 4. THEME ENGINE (LIGHT DAYLIGHT / DARK TWILIGHT CLASSROOM & HALLWAY)
      * =========================================================================
      */
     function applyTheme(theme) {
@@ -2321,19 +3105,20 @@
       const themeLabel = document.getElementById("theme-label");
       const hwThemeIcon = document.getElementById("hw-theme-icon");
       const hwThemeLabel = document.getElementById("hw-theme-label");
+      const L = t();
 
       if (state.theme === "dark") {
         htmlEl.classList.add("dark");
         if (themeIcon) themeIcon.textContent = "🌙";
-        if (themeLabel) themeLabel.textContent = "Dark";
+        if (themeLabel) themeLabel.textContent = L.themeDark;
         if (hwThemeIcon) hwThemeIcon.textContent = "🌙";
-        if (hwThemeLabel) hwThemeLabel.textContent = "Dark";
+        if (hwThemeLabel) hwThemeLabel.textContent = L.themeDark;
       } else {
         htmlEl.classList.remove("dark");
         if (themeIcon) themeIcon.textContent = "☀️";
-        if (themeLabel) themeLabel.textContent = "Light";
+        if (themeLabel) themeLabel.textContent = L.themeLight;
         if (hwThemeIcon) hwThemeIcon.textContent = "☀️";
-        if (hwThemeLabel) hwThemeLabel.textContent = "Light";
+        if (hwThemeLabel) hwThemeLabel.textContent = L.themeLight;
       }
 
       const skyStop1 = document.getElementById("skyStop1");
@@ -2410,7 +3195,7 @@
 
     /**
      * =========================================================================
-     * 4. AMBIENT CLASSROOM PARTICLES (SAKURA PETALS & TWILIGHT FIREFLIES)
+     * 5. AMBIENT CLASSROOM PARTICLES (SAKURA PETALS & TWILIGHT FIREFLIES)
      * =========================================================================
      */
     function initAmbientParticles() {
@@ -2472,7 +3257,7 @@
 
     /**
      * =========================================================================
-     * 5. JAPANESE WEB AUDIO ENGINE (STARTUP JINGLES, PROCEED JINGLES & SFX)
+     * 6. JAPANESE WEB AUDIO ENGINE (STARTUP JINGLES, PROCEED JINGLES & SFX)
      * =========================================================================
      */
     function getSharedAudioContext() {
@@ -2978,7 +3763,7 @@
 
     /**
      * =========================================================================
-     * 6. AGE-SPECIFIC ENTRANCE ANIMATION WHEN ENTERING ASSIGNMENTS PAGE
+     * 7. AGE-SPECIFIC ENTRANCE ANIMATION WHEN ENTERING ASSIGNMENTS PAGE
      * =========================================================================
      */
     function stopDeskEntranceAnimation() {
@@ -3011,19 +3796,20 @@
       const ctx = canvas.getContext("2d");
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      const L = t();
 
       if (tier === "lower_elem") {
         if (emojiEl) emojiEl.textContent = "🌸";
-        if (kickerEl) kickerEl.textContent = "小下（３・４年） • Phonics Garden";
-        if (titleEl) titleEl.textContent = `Grade ${grade} • Let's Have Fun!`;
+        if (kickerEl) kickerEl.textContent = L.entranceKickerLower;
+        if (titleEl) titleEl.textContent = L.entranceTitleLower(grade);
       } else if (tier === "upper_elem") {
         if (emojiEl) emojiEl.textContent = "✈️";
-        if (kickerEl) kickerEl.textContent = "小上（５・６） • Sky Adventure";
-        if (titleEl) titleEl.textContent = `Grade ${grade} • Ready to Speak!`;
+        if (kickerEl) kickerEl.textContent = L.entranceKickerUpper;
+        if (titleEl) titleEl.textContent = L.entranceTitleUpper(grade);
       } else {
         if (emojiEl) emojiEl.textContent = "🌠";
-        if (kickerEl) kickerEl.textContent = "中学生 • Reading & Dialogue";
-        if (titleEl) titleEl.textContent = `Grade ${grade} • Let's Begin!`;
+        if (kickerEl) kickerEl.textContent = L.entranceKickerJhs;
+        if (titleEl) titleEl.textContent = L.entranceTitleJhs(grade);
       }
 
       if (bannerEl) {
@@ -3306,9 +4092,9 @@
             ctx.beginPath();
             const segments = 7;
             for (let step = 0; step <= segments; step++) {
-              const t = step / segments;
-              const py = s.y + t * s.length;
-              const px = s.x + Math.sin(s.phase + t * 5.2) * s.waveAmp * (0.4 + 0.6 * Math.abs(Math.cos(s.phase)));
+              const tStep = step / segments;
+              const py = s.y + tStep * s.length;
+              const px = s.x + Math.sin(s.phase + tStep * 5.2) * s.waveAmp * (0.4 + 0.6 * Math.abs(Math.cos(s.phase)));
               if (step === 0) ctx.moveTo(px, py);
               else ctx.lineTo(px, py);
             }
@@ -3389,6 +4175,7 @@
         const remainingMs = Math.max(0, durationMs - elapsed);
         const remainingSecs = Math.ceil(remainingMs / 1000);
         const pct = Math.max(0, Math.min(100, (remainingMs / durationMs) * 100));
+        const L = t();
 
         state.micSecondsLeft = remainingSecs;
 
@@ -3397,9 +4184,9 @@
         const statusText = document.getElementById("mic-status-text");
 
         if (barEl) barEl.style.width = `${pct.toFixed(1)}%`;
-        if (secsEl) secsEl.textContent = `${remainingSecs}s left`;
+        if (secsEl) secsEl.textContent = L.cardTimerLeft(remainingSecs);
         if (statusText && state.isListening) {
-          statusText.textContent = `Listening (${remainingSecs}s)`;
+          statusText.textContent = L.micListening(remainingSecs);
         }
       }, 100);
 
@@ -3407,21 +4194,31 @@
         clearMicTimer();
         if (state.activeWordIndex !== null) {
           const isDialogue = isDialogueAssignment(state.currentAssignment);
+          if (isDialogue && state.dialogueTranscript) {
+            finishDialogueAttempt();
+            return;
+          }
+          if (!isDialogue && state.wordInterim) {
+            const heardAtTimeout = normalizePhrase(state.wordInterim);
+            evaluateSpokenTranscript(heardAtTimeout ? [heardAtTimeout] : []);
+            return;
+          }
+          const L = t();
           state.activeWordIndex = null;
           stopListening();
 
           const matchIndicator = document.getElementById("speech-match-indicator");
           const micBox = document.getElementById("micOutputBox");
           if (matchIndicator) {
-            matchIndicator.textContent = "Mic timed out";
+            matchIndicator.textContent = L.matchTimedOut;
             matchIndicator.className = "text-xs font-bold text-amber-200 flex-shrink-0";
           }
           if (micBox) {
             micBox.classList.remove("has-speech");
             micBox.classList.add("empty", "italic");
             micBox.textContent = isDialogue
-              ? `Mic auto-stopped after ${totalSeconds}s — tap a sentence box to speak`
-              : `Mic auto-stopped after ${totalSeconds}s — tap a card to speak`;
+              ? L.micTimedOutDialogue(totalSeconds)
+              : L.micTimedOutWord(totalSeconds);
           }
           renderBlackboardWorkspace();
         }
@@ -3430,7 +4227,7 @@
 
     /**
      * =========================================================================
-     * 7. SVG FEEDBACK STAMPS & TARGET PHONICS HIGHLIGHTER
+     * 8. SVG FEEDBACK STAMPS & TARGET PHONICS HIGHLIGHTER
      * =========================================================================
      */
     function createHanamaruSVG() {
@@ -3457,11 +4254,12 @@
     }
 
     function formatHighlightedWord(word, phonicsPattern, isMatched) {
-      if (!word || !phonicsPattern) return word;
+      if (!word) return "";
+      if (!phonicsPattern) return escapeHtml(word);
       const cleaned = phonicsPattern.replace(/[0-9]+/g, "").trim();
       const tokens = cleaned
         .split(/[\s+/]+/)
-        .map((t) => t.trim().toLowerCase())
+        .map((tTok) => tTok.trim().toLowerCase())
         .filter(Boolean)
         .sort((a, b) => b.length - a.length);
 
@@ -3475,30 +4273,29 @@
           const before = word.slice(0, idx);
           const match = word.slice(idx, idx + token.length);
           const after = word.slice(idx + token.length);
-          return `${before}<span style="${accentStyle}">${match}</span>${after}`;
+          return `${escapeHtml(before)}<span style="${accentStyle}">${escapeHtml(match)}</span>${escapeHtml(after)}`;
         }
       }
 
       for (const token of tokens) {
-        if (token.length === 2 && token[1] === "e") {
-          const vowel = token[0];
-          const re = new RegExp(`(${vowel})([^aeiou]e)$`, "i");
-          if (re.test(word)) {
-            return word.replace(re, (_, v, tail) => {
-              const consonant = tail.slice(0, -1);
-              const silentE = tail.slice(-1);
-              return `<span style="${accentStyle}">${v}</span>${consonant}<span style="${accentStyle}">${silentE}</span>`;
-            });
+        if (token.length === 2 && token[1] === "e" && /^[a-z]$/.test(token[0])) {
+          const re = new RegExp(`(${token[0]})([^aeiou]e)$`, "i");
+          const found = re.exec(word);
+          if (found) {
+            const vowel = found[1];
+            const consonant = found[2].slice(0, -1);
+            const silentE = found[2].slice(-1);
+            return `${escapeHtml(word.slice(0, found.index))}<span style="${accentStyle}">${escapeHtml(vowel)}</span>${escapeHtml(consonant)}<span style="${accentStyle}">${escapeHtml(silentE)}</span>`;
           }
         }
       }
 
-      return word;
+      return escapeHtml(word);
     }
 
     /**
      * =========================================================================
-     * 8. 100 WATERCOLOR SCENES & VOCABULARY EMOJIS
+     * 9. 100 WATERCOLOR SCENES & VOCABULARY EMOJIS
      * =========================================================================
      */
     const SCENE_PALETTES = {
@@ -3742,60 +4539,66 @@
 
     /**
      * =========================================================================
-     * 9. TWO-STEP HALLWAY WELCOME SELECTOR & PAGE 1 / PAGE 2 NAVIGATION
+     * 10. TWO-STEP HALLWAY WELCOME SELECTOR & PAGE 1 / PAGE 2 NAVIGATION
      * =========================================================================
      */
-    function openHallwayGradeStep(tierId) {
-      playTapSound();
+    function renderHallwayGradeCards(tierId) {
       const tierInfo = SCHOOL_TIERS[tierId] || SCHOOL_TIERS.upper_elem;
-      state.selectedTier = tierInfo.id;
-
-      const stepTiers = document.getElementById("hallway-step-tiers");
-      const stepGrades = document.getElementById("hallway-step-grades");
       const badgeEl = document.getElementById("hallway-step2-tier-badge");
       const gridEl = document.getElementById("hallway-grade-options-grid");
+      const L = t();
 
       if (badgeEl) {
         badgeEl.textContent = `${tierInfo.emoji} ${tierInfo.labelJp}`;
       }
 
-      if (gridEl) {
-        gridEl.innerHTML = "";
-        gridEl.className =
-          tierInfo.grades.length === 3
-            ? "w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6"
-            : "w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6";
+      if (!gridEl) return;
+      gridEl.innerHTML = "";
+      gridEl.className =
+        tierInfo.grades.length === 3
+          ? "w-full grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6"
+          : "w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6";
 
-        tierInfo.grades.forEach((gObj) => {
-          const lessonCount = (CURRICULUM_DATA[gObj.grade] || []).length;
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className =
-            "hallway-option-card p-5 sm:p-6 flex flex-col items-center justify-center text-center min-h-[150px] sm:min-h-[185px] group";
-          card.innerHTML = `
-            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl mb-2.5 shadow-inner bg-emerald-100/90 dark:bg-emerald-900/40 border border-emerald-300/70 transition-transform group-hover:scale-110">
-              ${gObj.emoji}
-            </span>
-            <span class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-snug whitespace-nowrap"
-                  style="color: var(--accent-primary);">
-              ${gObj.title}
-            </span>
-            <span class="font-jp-heavy text-sm sm:text-base font-bold opacity-85 mt-0.5 whitespace-nowrap">
-              ${gObj.jpSub}
-            </span>
-            <span class="mt-2 px-3.5 py-0.5 rounded-full text-xs font-bold opacity-75 whitespace-nowrap"
-                  style="background: var(--accent-soft);">
-              ${lessonCount} ${lessonCount === 1 ? "Lesson" : "Lessons"}
-            </span>
-          `;
+      tierInfo.grades.forEach((gObj) => {
+        const lessonCount = (CURRICULUM_DATA[gObj.grade] || []).length;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className =
+          "hallway-option-card p-5 sm:p-6 flex flex-col items-center justify-center text-center min-h-[150px] sm:min-h-[185px] group";
+        card.innerHTML = `
+          <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl mb-2.5 shadow-inner bg-emerald-100/90 dark:bg-emerald-900/40 border border-emerald-300/70 transition-transform group-hover:scale-110">
+            ${gObj.emoji}
+          </span>
+          <span class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-snug whitespace-nowrap"
+                style="color: var(--accent-primary);">
+            ${L.gradeLabel(gObj.grade)}
+          </span>
+          <span class="font-jp-heavy text-sm sm:text-base font-bold opacity-85 mt-0.5 whitespace-nowrap">
+            ${gObj.jpSub}
+          </span>
+          <span class="mt-2 px-3.5 py-0.5 rounded-full text-xs font-bold opacity-75 whitespace-nowrap"
+                style="background: var(--accent-soft);">
+            ${L.lessonCount(lessonCount)}
+          </span>
+        `;
 
-          card.addEventListener("click", () => {
-            selectHallwayGradeAndEnter(tierInfo.id, gObj.grade, card);
-          });
-
-          gridEl.appendChild(card);
+        card.addEventListener("click", () => {
+          selectHallwayGradeAndEnter(tierInfo.id, gObj.grade, card);
         });
-      }
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    function openHallwayGradeStep(tierId) {
+      playTapSound();
+      const tierInfo = SCHOOL_TIERS[tierId] || SCHOOL_TIERS.upper_elem;
+      state.selectedTier = tierInfo.id;
+
+      renderHallwayGradeCards(tierInfo.id);
+
+      const stepTiers = document.getElementById("hallway-step-tiers");
+      const stepGrades = document.getElementById("hallway-step-grades");
 
       if (stepTiers) stepTiers.classList.add("hidden");
       if (stepGrades) {
@@ -3828,7 +4631,7 @@
       state.selectedTier = tier;
       state.selectedGrade = targetGrade;
       const indicator = document.getElementById("desk-grade-indicator");
-      if (indicator) indicator.textContent = `Grade ${targetGrade}`;
+      if (indicator) indicator.textContent = t().gradeLabel(targetGrade);
 
       renderGradePills();
       renderAssignmentGrid();
@@ -3885,13 +4688,14 @@
       const container = document.getElementById("grade-pills-container");
       const indicator = document.getElementById("desk-grade-indicator");
       if (!container) return;
+      const L = t();
 
       container.innerHTML = "";
       ALL_GRADES.forEach((grade) => {
         const isSelected = state.selectedGrade === grade;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = `Grade ${grade}`;
+        btn.textContent = L.gradeShortLabel(grade);
         btn.className = `w-full flex-1 min-h-0 px-1.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm lg:text-base font-display font-bold transition cursor-pointer flex items-center justify-center whitespace-nowrap select-none active:scale-95 ${
           isSelected
             ? "text-white shadow-md ring-2 ring-amber-300/80"
@@ -3908,7 +4712,7 @@
         btn.addEventListener("click", () => {
           playTapSound();
           state.selectedGrade = grade;
-          if (indicator) indicator.textContent = `Grade ${grade}`;
+          if (indicator) indicator.textContent = L.gradeLabel(grade);
           renderGradePills();
           renderAssignmentGrid();
         });
@@ -3921,6 +4725,7 @@
       const grid = document.getElementById("assignment-grid");
       if (!grid) return;
       grid.innerHTML = "";
+      const L = t();
 
       const assignments = CURRICULUM_DATA[state.selectedGrade] || [];
       if (assignments.length === 0) {
@@ -3928,10 +4733,10 @@
           <div class="col-span-3 p-8 rounded-3xl border-2 text-center"
                style="background: var(--card-bg); border-color: var(--card-border);">
             <p class="font-display text-xl font-bold mb-1" style="color: var(--accent-primary);">
-              No assignments in Grade ${state.selectedGrade} yet
+              ${L.deskEmptyTitle(state.selectedGrade)}
             </p>
             <p class="text-sm opacity-75">
-              Click <strong>📚 Teacher</strong> in the top bar to upload a CSV or create a new lesson!
+              ${L.deskEmptyHint}
             </p>
           </div>
         `;
@@ -3967,10 +4772,10 @@
             <div class="font-display ${phonicsSizeClass} font-bold tracking-tight leading-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-full px-1"
                  style="color: var(--accent-primary);"
                  title="${escapeHtmlAttr(assignment.phonics)}">
-              ${assignment.phonics}
+              ${escapeHtml(assignment.phonics)}
             </div>
             <p class="text-xs sm:text-sm font-semibold opacity-80 mt-1 line-clamp-2 min-h-[2.5em]">
-              ${assignment.title}
+              ${escapeHtml(assignment.title)}
             </p>
           </div>
         `;
@@ -3995,8 +4800,9 @@
       const phonicsEl = document.getElementById("preview-modal-phonics");
       const titleEl = document.getElementById("preview-modal-title");
       const countEl = document.getElementById("preview-modal-count");
+      const L = t();
 
-      if (gradeBadge) gradeBadge.textContent = `Grade ${state.selectedGrade}`;
+      if (gradeBadge) gradeBadge.textContent = L.gradeLabel(state.selectedGrade);
       if (phonicsEl) {
         const len = (assignment.phonics || "").length;
         phonicsEl.className = `font-display ${
@@ -4008,8 +4814,8 @@
       if (countEl) {
         const items = getAssignmentItems(assignment);
         countEl.textContent = isDialogueAssignment(assignment)
-          ? `${items.length} Sentences • Dialogue Reading Practice`
-          : `${items.length} Target Words • Tap-to-Speak Blackboard Practice`;
+          ? L.previewCountDialogue(items.length)
+          : L.previewCountWords(items.length);
       }
 
       if (hanamaruBadge) {
@@ -4037,6 +4843,7 @@
       }
       stopDeskEntranceAnimation();
       const isDialogue = isDialogueAssignment(assignment);
+      const L = t();
       state.currentAssignment = assignment;
       state.currentPage = 2;
       state.completedWords = new Set();
@@ -4066,15 +4873,15 @@
 
       if (bottomNav) bottomNav.classList.add("hidden");
       if (targetPill) {
-        targetPill.textContent = isDialogue ? "Tap a sentence box" : "Tap a word card";
+        targetPill.textContent = isDialogue ? L.pillTapSentence : L.pillTapWord;
       }
       if (matchIndicator) matchIndicator.textContent = "";
       if (micBox) {
         micBox.classList.remove("has-speech");
         micBox.classList.add("empty", "italic");
         micBox.textContent = isDialogue
-          ? "Tap a sentence box below to read aloud"
-          : "Tap a word card below to start speaking";
+          ? L.micPromptDialogue
+          : L.micPromptWord;
       }
 
       if (viewport) viewport.classList.add("zooming-to-board");
@@ -4122,28 +4929,53 @@
 
     /**
      * =========================================================================
-     * 10. WEB SPEECH RECOGNITION ENGINE & BLACKBOARD WORKSPACE RENDERER
+     * 11. WEB SPEECH RECOGNITION ENGINE & BLACKBOARD WORKSPACE RENDERER
      * =========================================================================
      */
     function stripDiacritics(str) {
       return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
+    // Escapes teacher/CSV text before it is placed into innerHTML.
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Speech engines often return digits ("3") for spoken number words ("three").
+    const SPOKEN_NUMBER_WORDS = [
+      "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+      "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+      "eighteen", "nineteen", "twenty"
+    ];
+
+    function digitsToWords(str) {
+      return str.replace(/\b\d{1,2}\b/g, (d) => SPOKEN_NUMBER_WORDS[parseInt(d, 10)] || d);
+    }
+
     function normalizePhrase(str) {
-      return stripDiacritics(str)
-        .toLowerCase()
-        .replace(/[\u2018\u2019]/g, "'")
-        .replace(/[^a-z0-9'\s-]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+      return digitsToWords(
+        stripDiacritics(str)
+          .toLowerCase()
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[^a-z0-9'\s-]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+      );
     }
 
     function normalizeDialogueToken(token) {
-      return stripDiacritics(token)
+      if (String(token).trim() === "&") return "and";
+      const cleaned = stripDiacritics(token)
         .toLowerCase()
         .replace(/[\u2018\u2019]/g, "'")
         .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "")
         .replace(/'/g, "");
+      return /^\d{1,2}$/.test(cleaned) ? SPOKEN_NUMBER_WORDS[parseInt(cleaned, 10)] || cleaned : cleaned;
     }
 
     const DIALOGUE_HOMOPHONES = {
@@ -4219,10 +5051,9 @@
     const SHOW_DEBUG_BRACKETS = true;
 
     function parseDialogueTokens(sentenceText) {
-      const rawTokens = (sentenceText || "")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+      // A [bracketed phrase] counts as ONE skippable token even when it contains spaces,
+      // e.g. "[New York]" or "[Mount Fuji]".
+      const rawTokens = (sentenceText || "").match(/\[[^\]]*\]\S*|\S+/g) || [];
 
       return rawTokens.map((raw) => {
         const isBracketed = /\[[^\]]+\]/.test(raw);
@@ -4248,8 +5079,14 @@
 
     function alignDialogueSentence(sentenceText, spokenTranscript) {
       const parsedTokens = parseDialogueTokens(sentenceText);
-      const targetNorms = parsedTokens.map((t) => t.norm);
-      const skippedFlags = parsedTokens.map((t) => t.isBracketed);
+
+      // Tokens with no letters/digits (e.g. "-", "&", "...") are displayed but never have to be spoken.
+      const activeTokens = [];
+      parsedTokens.forEach((tok, idx) => {
+        if (tok.isBracketed || tok.norm) activeTokens.push({ tok, idx });
+      });
+      const targetNorms = activeTokens.map((a) => a.tok.norm);
+      const skippedFlags = activeTokens.map((a) => a.tok.isBracketed);
 
       const cleanedSpoken = normalizePhrase(spokenTranscript);
       const spokenNorms = cleanedSpoken
@@ -4285,11 +5122,7 @@
               const skipCost = 0.01 + spanLen * 0.015;
               if (cur + skipCost < dp[i + 1][j + spanLen]) {
                 dp[i + 1][j + spanLen] = cur + skipCost;
-                back[i + 1][j + spanLen] = {
-                  prevI: i,
-                  prevJ: j,
-                  type: "skipped"
-                };
+                back[i + 1][j + spanLen] = { prevI: i, prevJ: j, type: "skipped" };
               }
             }
           }
@@ -4299,28 +5132,31 @@
             const cost = isEq ? 0 : 1.15;
             if (cur + cost < dp[i + 1][j + 1]) {
               dp[i + 1][j + 1] = cur + cost;
-              back[i + 1][j + 1] = {
-                prevI: i,
-                prevJ: j,
-                type: isEq ? "correct" : "wrong"
-              };
+              back[i + 1][j + 1] = { prevI: i, prevJ: j, type: isEq ? "correct" : "wrong" };
             }
           }
 
+          // Target "that's" <- spoken "that is"
           if (i < n && j + 1 < m && !skippedFlags[i]) {
             const expansions = MULTI_TOKEN_EQUIVALENTS[targetNorms[i]] || [];
             const matchedPair = expansions.some(
               (exp) => exp[0] === spokenNorms[j] && exp[1] === spokenNorms[j + 1]
             );
-            if (matchedPair) {
-              if (cur < dp[i + 1][j + 2]) {
-                dp[i + 1][j + 2] = cur;
-                back[i + 1][j + 2] = {
-                  prevI: i,
-                  prevJ: j,
-                  type: "correct"
-                };
-              }
+            if (matchedPair && cur < dp[i + 1][j + 2]) {
+              dp[i + 1][j + 2] = cur;
+              back[i + 1][j + 2] = { prevI: i, prevJ: j, type: "correct" };
+            }
+          }
+
+          // Target "it is" <- spoken "it's" (the reverse direction)
+          if (i + 1 < n && j < m && !skippedFlags[i] && !skippedFlags[i + 1]) {
+            const expansions = MULTI_TOKEN_EQUIVALENTS[spokenNorms[j]] || [];
+            const matchedPair = expansions.some(
+              (exp) => exp[0] === targetNorms[i] && exp[1] === targetNorms[i + 1]
+            );
+            if (matchedPair && cur < dp[i + 2][j + 1]) {
+              dp[i + 2][j + 1] = cur;
+              back[i + 2][j + 1] = { prevI: i, prevJ: j, type: "correct", span: 2 };
             }
           }
 
@@ -4328,11 +5164,7 @@
             const omitCost = 1;
             if (cur + omitCost < dp[i + 1][j]) {
               dp[i + 1][j] = cur + omitCost;
-              back[i + 1][j] = {
-                prevI: i,
-                prevJ: j,
-                type: "omitted"
-              };
+              back[i + 1][j] = { prevI: i, prevJ: j, type: "omitted" };
             }
           }
 
@@ -4340,11 +5172,7 @@
             const extraCost = 1;
             if (cur + extraCost < dp[i][j + 1]) {
               dp[i][j + 1] = cur + extraCost;
-              back[i][j + 1] = {
-                prevI: i,
-                prevJ: j,
-                type: "extra"
-              };
+              back[i][j + 1] = { prevI: i, prevJ: j, type: "extra" };
             }
           }
         }
@@ -4361,6 +5189,7 @@
         if (!step) break;
         if (step.type === "correct" || step.type === "wrong" || step.type === "skipped") {
           wordStatuses[step.prevI] = step.type;
+          if (step.span === 2) wordStatuses[step.prevI + 1] = step.type;
         } else if (step.type === "omitted") {
           wordStatuses[step.prevI] = "omitted";
           hasOmitted = true;
@@ -4371,15 +5200,20 @@
         cj = step.prevJ;
       }
 
+      const statusByIndex = {};
+      activeTokens.forEach((a, k) => {
+        statusByIndex[a.idx] = wordStatuses[k];
+      });
+
       const words = parsedTokens.map((tok, idx) => ({
         text: tok.displayText,
         isBracketed: tok.isBracketed,
-        status: wordStatuses[idx]
+        status: statusByIndex[idx] || "ignored"
       }));
 
       const allCorrect =
         words.length > 0 &&
-        words.every((w) => w.status === "correct" || w.status === "skipped") &&
+        words.every((w) => w.status === "correct" || w.status === "skipped" || w.status === "ignored") &&
         !hasExtra &&
         !hasOmitted;
 
@@ -4392,96 +5226,297 @@
       };
     }
 
-    function initSpeechRecognition() {
+    // Single-word check: ignores punctuation, case, "a/an/the" in front, spaces vs hyphens,
+    // and accepts the teacher's tolerance list.
+    function isWordMatch(spokenNorm, targetNorm, toleranceNorms) {
+      if (!spokenNorm || !targetNorm) return false;
+      const compact = (x) => x.replace(/[\s-]+/g, "");
+      const withoutLeadIn = spokenNorm.replace(/^(?:(?:a|an|the|uh|um|er)\s+)+/, "").trim();
+      const targets = [targetNorm, ...toleranceNorms].map(compact);
+      return [spokenNorm, withoutLeadIn].filter(Boolean).some((c) => targets.includes(compact(c)));
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * SPEECH SESSIONS
+     * A fresh SpeechRecognition object is created for every tap and fully detached
+     * when it is stopped, so a late "end" event from a previous card can never
+     * cancel the card the student tapped next.
+     * -------------------------------------------------------------------------
+     */
+    const SPEECH_LOG = [];
+    function logSpeech(msg) {
+      SPEECH_LOG.push(`${(performance.now() / 1000).toFixed(2)}s  ${msg}`);
+      if (SPEECH_LOG.length > 250) SPEECH_LOG.shift();
+    }
+
+    const WORD_PAUSE_MS = 1200; // silence after interim-only speech before a word is graded
+    const DIALOGUE_CONTINUOUS = true; // lets students pause mid-sentence
+    const DIALOGUE_PAUSE_MS = 1600; // silence after speech before a sentence is graded
+
+    function openSpeechDiagnostics() {
+      let box = document.getElementById("speech-diag-overlay");
+      if (box) box.remove();
+      box = document.createElement("div");
+      box.id = "speech-diag-overlay";
+      box.style.cssText =
+        "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);color:#e8ffe8;font:12px/1.4 ui-monospace,Menlo,monospace;padding:12px;display:flex;flex-direction:column;gap:8px;";
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const info = [
+        "Baro Phonics — speech diagnostics",
+        "UA: " + navigator.userAgent,
+        "SpeechRecognition: " + (window.SpeechRecognition ? "yes" : "no") + " / webkit: " + (window.webkitSpeechRecognition ? "yes" : "no"),
+        "speechSynthesis: " + ("speechSynthesis" in window ? "yes" : "no"),
+        "secure context: " + window.isSecureContext + " | iframe: " + isRunningInsideIframe(),
+        "mic API: " + (navigator.mediaDevices ? "yes" : "no"),
+        "dialogue continuous: " + DIALOGUE_CONTINUOUS,
+        "supported: " + Boolean(SR),
+        "---- event log ----"
+      ].join("\n");
+      const pre = document.createElement("pre");
+      pre.style.cssText = "flex:1;overflow:auto;margin:0;white-space:pre-wrap;word-break:break-word;";
+      pre.textContent = info + "\n" + (SPEECH_LOG.join("\n") || "(no speech events yet — tap a card and speak, then reopen)");
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:8px;";
+      const mk = (label, fn) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.style.cssText = "padding:10px 16px;border-radius:10px;border:0;font-weight:700;background:#6BCB8B;color:#102;";
+        b.addEventListener("click", fn);
+        return b;
+      };
+      row.appendChild(mk("Close", () => box.remove()));
+      row.appendChild(mk("Copy", () => {
+        try { navigator.clipboard.writeText(pre.textContent); } catch (e) {}
+      }));
+      row.appendChild(mk("Refresh", openSpeechDiagnostics));
+      box.appendChild(pre);
+      box.appendChild(row);
+      document.body.appendChild(box);
+    }
+
+    (function setupDiagnosticsTrigger() {
+      let taps = 0;
+      let timer = null;
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest || !e.target.closest("#btn-home-logo, #board-phonics-badge, #board-assignment-title")) return;
+        taps++;
+        clearTimeout(timer);
+        timer = setTimeout(() => (taps = 0), 2500);
+        if (taps >= 5) {
+          taps = 0;
+          openSpeechDiagnostics();
+        }
+      });
+    })();
+
+    function clearDialogueIdleTimer() {
+      if (state.dialogueIdleTimerId) {
+        clearTimeout(state.dialogueIdleTimerId);
+        state.dialogueIdleTimerId = null;
+      }
+    }
+
+    function finishDialogueAttempt() {
+      clearDialogueIdleTimer();
+      if (state.activeWordIndex === null) return;
+      evaluateDialogueTranscript(state.dialogueTranscript || "");
+    }
+
+    function reportSpeechProblem(indicatorText, boxText) {
+      const isDialogue = isDialogueAssignment(state.currentAssignment);
+      const L = t();
+      state.activeWordIndex = null;
+      stopListening();
+
+      const matchIndicator = document.getElementById("speech-match-indicator");
+      const micBox = document.getElementById("micOutputBox");
+      const targetPill = document.getElementById("active-target-pill");
+      if (matchIndicator) {
+        matchIndicator.textContent = indicatorText;
+        matchIndicator.className = "text-xs font-bold text-amber-300 flex-shrink-0";
+      }
+      if (micBox) {
+        micBox.classList.remove("has-speech");
+        micBox.classList.add("empty", "italic");
+        micBox.textContent = boxText;
+      }
+      if (targetPill) targetPill.textContent = isDialogue ? L.pillTapSentence : L.pillTapWord;
+      renderBlackboardWorkspace();
+    }
+
+    function createSpeechRecognition(isDialogue) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return null;
 
       const rec = new SpeechRec();
       rec.lang = "en-US";
-      rec.continuous = false;
+      rec.continuous = Boolean(isDialogue && DIALOGUE_CONTINUOUS);
       rec.interimResults = true;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = isDialogue ? 1 : 5;
 
+      const isCurrent = () => state.recognition === rec;
       rec.onstart = () => {
+        logSpeech("onstart" + (isCurrent() ? "" : " (stale, ignored)"));
+        if (!isCurrent()) return;
         state.isListening = true;
         updateMicStatusUI();
       };
-
       rec.onresult = (event) => {
-        const micBox = document.getElementById("micOutputBox");
-        const isDialogue = isDialogueAssignment(state.currentAssignment);
-        let interimText = "";
-        let rawFinalTranscript = "";
-        let hasFinalResult = false;
-        const finalCandidates = [];
-        const finalDialogueSegments = [];
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result.isFinal) {
-            hasFinalResult = true;
-            const seg = (result[0].transcript || "").trim();
-            if (seg) finalDialogueSegments.push(seg);
-            rawFinalTranscript = normalizePhrase(result[0].transcript);
-            for (let alt = 0; alt < result.length; alt++) {
-              const conf = typeof result[alt].confidence === "number" ? result[alt].confidence : 0;
-              if (conf === 0 || conf >= 0.65) {
-                finalCandidates.push(normalizePhrase(result[alt].transcript));
-              }
-            }
-          } else {
-            interimText += result[0].transcript;
+        try {
+          const parts = [];
+          for (let i = 0; i < event.results.length; i++) {
+            const r = event.results[i];
+            parts.push(`${r.isFinal ? "F" : "i"}:"${(r[0] && r[0].transcript) || ""}"`);
           }
-        }
+          logSpeech(`onresult idx=${event.resultIndex} [${parts.join(" ")}]` + (isCurrent() ? "" : " (stale)"));
+        } catch (e) {}
+        if (!isCurrent()) return;
+        handleSpeechResult(event, isDialogue);
+      };
+      rec.onerror = (event) => {
+        logSpeech("onerror " + (event && event.error) + (isCurrent() ? "" : " (stale)"));
+        if (!isCurrent()) return;
+        handleSpeechError(event, isDialogue);
+      };
+      rec.onend = () => {
+        logSpeech("onend" + (isCurrent() ? "" : " (stale)"));
+        if (!isCurrent()) return;
+        handleSpeechEnd(isDialogue);
+      };
+      return rec;
+    }
 
-        const fullDialogueTranscript = finalDialogueSegments.join(" ").trim();
-        const displayTranscript = isDialogue
-          ? fullDialogueTranscript || interimText.trim()
-          : finalCandidates[0] || rawFinalTranscript || interimText.trim();
-
-        if (micBox && displayTranscript) {
+    function handleSpeechResult(event, isDialogue) {
+      const micBox = document.getElementById("micOutputBox");
+      const showInMicBox = (text) => {
+        if (micBox && text) {
           micBox.classList.remove("empty", "italic");
           micBox.classList.add("has-speech");
-          micBox.textContent = displayTranscript;
-        }
-
-        if (hasFinalResult && state.activeWordIndex !== null) {
-          if (isDialogue) {
-            evaluateDialogueTranscript(fullDialogueTranscript);
-          } else {
-            evaluateSpokenTranscript(finalCandidates);
-          }
+          micBox.textContent = text;
         }
       };
 
-      rec.onerror = (event) => {
-        const matchIndicator = document.getElementById("speech-match-indicator");
-        const micBox = document.getElementById("micOutputBox");
-        if (event.error === "not-allowed") {
-          if (isRunningInsideIframe()) {
-            if (matchIndicator) matchIndicator.textContent = "Mic blocked by Google Sites embed";
-            if (micBox) micBox.textContent = "Reload & tap Start ↗ to open in a new tab for mic access";
-          } else {
-            if (matchIndicator) matchIndicator.textContent = "Allow Mic in browser / iPad Settings";
-            if (micBox) micBox.textContent = "Enable Microphone & Dictation in browser/iPad Settings";
+      if (isDialogue) {
+        let finals = "";
+        let interim = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const result = event.results[i];
+          const text = ((result[0] && result[0].transcript) || "").trim();
+          if (!text) continue;
+          if (result.isFinal) finals += " " + text;
+          else interim += " " + text;
+        }
+        finals = finals.trim();
+        interim = interim.trim();
+        const full = (finals + " " + interim).trim();
+        state.dialogueTranscript = full;
+        showInMicBox(full);
+        if (!full || state.activeWordIndex === null) return;
+
+        clearDialogueIdleTimer();
+        if (finals && !interim) {
+          const sentence = ((state.currentAssignment && state.currentAssignment.sentences) || [])[state.activeWordIndex];
+          if (sentence && alignDialogueSentence(sentence.text, finals).allCorrect) {
+            finishDialogueAttempt();
+            return;
           }
         }
-        state.activeWordIndex = null;
-        stopListening();
-        renderBlackboardWorkspace();
-      };
+        state.dialogueIdleTimerId = setTimeout(
+          finishDialogueAttempt,
+          finals && !interim ? DIALOGUE_PAUSE_MS : DIALOGUE_PAUSE_MS + 900
+        );
+        return;
+      }
 
-      rec.onend = () => {
+      let interimText = "";
+      let hasFinalResult = false;
+      const finalCandidates = [];
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const result = event.results[i];
+        if (result.isFinal) {
+          hasFinalResult = true;
+          for (let alt = 0; alt < result.length; alt++) {
+            const norm = normalizePhrase(result[alt].transcript);
+            if (norm && !finalCandidates.includes(norm)) finalCandidates.push(norm);
+          }
+        } else {
+          interimText += " " + result[0].transcript;
+        }
+      }
+      state.wordInterim = interimText.trim();
+      showInMicBox(finalCandidates[0] || normalizePhrase(interimText));
+
+      if (hasFinalResult && state.activeWordIndex !== null) {
+        clearDialogueIdleTimer();
+        evaluateSpokenTranscript(finalCandidates);
+        return;
+      }
+
+      // Some Safari versions stream interim text and never send a final result or end the
+      // session. Grade what was heard after a short silence instead of waiting for the timeout.
+      if (state.wordInterim && state.activeWordIndex !== null) {
+        clearDialogueIdleTimer();
+        state.dialogueIdleTimerId = setTimeout(() => {
+          state.dialogueIdleTimerId = null;
+          if (state.activeWordIndex === null) return;
+          logSpeech("word graded from interim text after silence");
+          const heard = normalizePhrase(state.wordInterim);
+          evaluateSpokenTranscript(heard ? [heard] : []);
+        }, WORD_PAUSE_MS);
+      }
+    }
+
+    function handleSpeechError(event, isDialogue) {
+      const L = t();
+      const err = event && event.error;
+      if (err === "aborted") return;
+
+      if (err === "no-speech") {
+        if (isDialogue && state.dialogueTranscript) {
+          finishDialogueAttempt();
+          return;
+        }
+        reportSpeechProblem(L.matchNoSpeech, isDialogue ? L.micPromptDialogue : L.micPromptWord);
+        return;
+      }
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        if (isRunningInsideIframe()) {
+          reportSpeechProblem(L.micBlockedIframe, L.micBlockedIframeHint);
+        } else {
+          reportSpeechProblem(L.micBlockedSettings, L.micBlockedSettingsHint);
+        }
+        return;
+      }
+      if (err === "audio-capture") {
+        reportSpeechProblem(L.micNoDevice, L.micNoDevice);
+        return;
+      }
+      if (err === "network") {
+        reportSpeechProblem(L.micNetwork, L.micNetwork);
+        return;
+      }
+      reportSpeechProblem(L.micUnavailable, isDialogue ? L.micPromptDialogue : L.micPromptWord);
+    }
+
+    function handleSpeechEnd(isDialogue) {
+      if (state.activeWordIndex === null) {
         state.isListening = false;
         updateMicStatusUI();
-        if (state.activeWordIndex !== null) {
-          state.activeWordIndex = null;
-          clearMicTimer();
-          renderBlackboardWorkspace();
+        return;
+      }
+      const L = t();
+      if (isDialogue) {
+        if (state.dialogueTranscript) {
+          finishDialogueAttempt();
+          return;
         }
-      };
-
-      return rec;
+      } else if (state.wordInterim) {
+        const heard = normalizePhrase(state.wordInterim);
+        evaluateSpokenTranscript(heard ? [heard] : []);
+        return;
+      }
+      reportSpeechProblem(L.matchNoSpeech, isDialogue ? L.micPromptDialogue : L.micPromptWord);
     }
 
     function evaluateDialogueTranscript(spokenTranscript) {
@@ -4490,6 +5525,7 @@
       const sentences = state.currentAssignment.sentences || [];
       const item = sentences[idx];
       if (!item) return;
+      const L = t();
 
       const matchIndicator = document.getElementById("speech-match-indicator");
       const targetPill = document.getElementById("active-target-pill");
@@ -4500,10 +5536,10 @@
       const analysis = alignDialogueSentence(item.text, spokenTranscript);
       if (!analysis.hasAnySpoken) {
         if (matchIndicator) {
-          matchIndicator.textContent = "No speech heard — try again";
+          matchIndicator.textContent = L.matchNoSpeech;
           matchIndicator.className = "text-xs font-bold text-amber-300 flex-shrink-0";
         }
-        if (targetPill) targetPill.textContent = "Tap a sentence box";
+        if (targetPill) targetPill.textContent = L.pillTapSentence;
         renderBlackboardWorkspace();
         return;
       }
@@ -4516,26 +5552,26 @@
         playSuccessChime();
 
         if (matchIndicator) {
-          matchIndicator.textContent = "Great job! ✓";
+          matchIndicator.textContent = L.matchGreat;
           matchIndicator.className = "text-xs font-bold text-emerald-300 flex-shrink-0";
         }
         if (targetPill) {
-          targetPill.textContent = `Completed Sentence ${idx + 1}!`;
+          targetPill.textContent = L.pillCompletedSentence(idx + 1);
         }
       } else {
         state.attemptedWords.add(idx);
         playRetryGentleTone();
         const notes = [];
-        if (analysis.hasExtra) notes.push("+ extra word");
-        if (analysis.hasOmitted) notes.push("- skipped word");
+        if (analysis.hasExtra) notes.push(L.noteExtraWord);
+        if (analysis.hasOmitted) notes.push(L.noteSkippedWord);
         const suffix = notes.length > 0 ? ` (${notes.join(", ")})` : "";
 
         if (matchIndicator) {
-          matchIndicator.textContent = `Re-read whole sentence${suffix}`;
+          matchIndicator.textContent = L.matchReread(suffix);
           matchIndicator.className = "text-xs font-bold text-amber-300 flex-shrink-0";
         }
         if (targetPill) {
-          targetPill.textContent = "Tap a sentence box";
+          targetPill.textContent = L.pillTapSentence;
         }
       }
 
@@ -4552,7 +5588,7 @@
 
         if (congratsHanamaru) congratsHanamaru.innerHTML = createHanamaruSVG();
         if (congratsSubtext) {
-          congratsSubtext.textContent = `Amazing job! You pronounced all ${totalSentences} sentences!`;
+          congratsSubtext.textContent = L.congratsSubDialogue(totalSentences);
         }
         if (congratsOverlay) {
           setTimeout(() => {
@@ -4569,14 +5605,12 @@
       const idx = state.activeWordIndex;
       const item = state.currentAssignment.words[idx];
       if (!item) return;
+      const L = t();
 
-      const targetWord = normalizePhrase(item.word);
-      const toleranceList = (item.tolerances || []).map(normalizePhrase);
-
-      const isMatch = candidates.some((spoken) => {
-        if (spoken === targetWord) return true;
-        return toleranceList.some((tol) => spoken === tol);
-      });
+      const targetNorm = normalizePhrase(item.word);
+      const toleranceNorms = (item.tolerances || []).map(normalizePhrase).filter(Boolean);
+      const heard = (candidates || []).filter(Boolean);
+      const isMatch = heard.some((spoken) => isWordMatch(spoken, targetNorm, toleranceNorms));
 
       const matchIndicator = document.getElementById("speech-match-indicator");
       const targetPill = document.getElementById("active-target-pill");
@@ -4590,21 +5624,21 @@
         playSuccessChime();
 
         if (matchIndicator) {
-          matchIndicator.textContent = "Great job! ✓";
+          matchIndicator.textContent = L.matchGreat;
           matchIndicator.className = "text-xs font-bold text-emerald-300 flex-shrink-0";
         }
         if (targetPill) {
-          targetPill.textContent = `Matched "${item.word}"!`;
+          targetPill.textContent = L.pillMatchedWord(item.word);
         }
       } else {
         state.attemptedWords.add(idx);
         playRetryGentleTone();
         if (matchIndicator) {
-          matchIndicator.textContent = "Almost! Try again ▲";
+          matchIndicator.textContent = heard.length ? L.matchAlmost : L.matchNoSpeech;
           matchIndicator.className = "text-xs font-bold text-amber-300 flex-shrink-0";
         }
         if (targetPill) {
-          targetPill.textContent = "Tap a word card";
+          targetPill.textContent = L.pillTapWord;
         }
       }
 
@@ -4621,7 +5655,7 @@
 
         if (congratsHanamaru) congratsHanamaru.innerHTML = createHanamaruSVG();
         if (congratsSubtext) {
-          congratsSubtext.textContent = `Amazing job! You pronounced all ${totalWords} phonics words!`;
+          congratsSubtext.textContent = L.congratsSubWords(totalWords);
         }
         if (congratsOverlay) {
           setTimeout(() => {
@@ -4636,24 +5670,22 @@
     function startListeningForWord(index) {
       if (!state.currentAssignment) return;
       const isDialogue = isDialogueAssignment(state.currentAssignment);
-      playTapSound();
-
+      const L = t();
       if (state.activeWordIndex === index) {
+        playTapSound();
         state.activeWordIndex = null;
         stopListening();
         const targetPill = document.getElementById("active-target-pill");
         const matchIndicator = document.getElementById("speech-match-indicator");
         const micBox = document.getElementById("micOutputBox");
         if (targetPill) {
-          targetPill.textContent = isDialogue ? "Tap a sentence box" : "Tap a word card";
+          targetPill.textContent = isDialogue ? L.pillTapSentence : L.pillTapWord;
         }
         if (matchIndicator) matchIndicator.textContent = "";
         if (micBox) {
           micBox.classList.remove("has-speech");
           micBox.classList.add("empty", "italic");
-          micBox.textContent = isDialogue
-            ? "Mic paused — tap a sentence box to speak"
-            : "Mic paused — tap a word card to speak";
+          micBox.textContent = isDialogue ? L.micPausedDialogue : L.micPausedWord;
         }
         renderBlackboardWorkspace();
         return;
@@ -4674,46 +5706,63 @@
       if (targetPill && item) {
         const speakerName = (item.speaker || "").trim() || "Narrator";
         targetPill.textContent = isDialogue
-          ? `Sentence ${index + 1} (${speakerName})`
-          : `Target: "${item.word}"`;
+          ? L.pillTargetSentence(index + 1, speakerName)
+          : L.pillTargetWord(item.word);
       }
       if (matchIndicator) {
-        matchIndicator.textContent = "Speak now...";
+        matchIndicator.textContent = L.matchSpeakNow;
         matchIndicator.className = "text-xs font-bold text-amber-200 flex-shrink-0";
       }
       if (micBox) {
         micBox.classList.remove("has-speech");
         micBox.classList.add("empty", "italic");
-        micBox.textContent = "Listening...";
+        micBox.textContent = L.micListeningText;
       }
 
       renderBlackboardWorkspace();
+      state.dialogueTranscript = "";
+      state.wordInterim = "";
+      clearDialogueIdleTimer();
       startMicTimer(isDialogue ? 30000 : 10000);
 
-      if (!state.recognition) {
-        state.recognition = initSpeechRecognition();
+      const rec = createSpeechRecognition(isDialogue);
+      state.recognition = rec;
+      if (!rec) {
+        reportSpeechProblem(L.micUnavailable, L.micUnavailable);
+        return;
       }
-
-      if (state.recognition) {
+      const doStart = () => {
+        if (state.recognition !== rec) return;
         try {
-          state.recognition.start();
-        } catch (err) {}
-      } else {
-        state.isListening = true;
-        updateMicStatusUI();
-        if (micBox) {
-          micBox.textContent = "Speech recognition unavailable in this browser";
+          logSpeech(`start() continuous=${rec.continuous}`);
+          rec.start();
+        } catch (err) {
+          logSpeech("start() threw: " + err);
+          reportSpeechProblem(L.micUnavailable, L.micUnavailable);
         }
-      }
+      };
+      const sinceAbort = Date.now() - (state.lastAbortAt || 0);
+      if (sinceAbort < 400) setTimeout(doStart, 450 - sinceAbort);
+      else doStart();
     }
 
     function stopListening() {
       clearMicTimer();
+      clearDialogueIdleTimer();
       state.isListening = false;
-      if (state.recognition) {
+      const rec = state.recognition;
+      state.recognition = null;
+      if (rec) {
+        state.lastAbortAt = Date.now();
+        logSpeech("abort/stop requested");
+        rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
         try {
-          state.recognition.stop();
-        } catch (err) {}
+          rec.abort();
+        } catch (err) {
+          try {
+            rec.stop();
+          } catch (err2) {}
+        }
       }
       updateMicStatusUI();
     }
@@ -4723,18 +5772,18 @@
       const dot = document.getElementById("mic-status-dot");
       const text = document.getElementById("mic-status-text");
       if (!badge || !dot || !text) return;
+      const L = t();
 
       if (state.isListening) {
         badge.className =
           "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white flex items-center gap-1.5 mic-listening";
         dot.className = "w-2 h-2 rounded-full bg-white animate-ping";
-        text.textContent =
-          state.micSecondsLeft > 0 ? `Listening (${state.micSecondsLeft}s)` : "Listening";
+        text.textContent = L.micListening(state.micSecondsLeft);
       } else {
         badge.className =
           "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-white/75 flex items-center gap-1.5";
         dot.className = "w-2 h-2 rounded-full bg-slate-400";
-        text.textContent = "Mic Idle";
+        text.textContent = L.micIdle;
       }
     }
 
@@ -4744,11 +5793,12 @@
 
       const isDialogue = isDialogueAssignment(assignment);
       const items = getAssignmentItems(assignment);
+      const L = t();
 
       const phonicsBadge = document.getElementById("board-phonics-badge");
       const titleEl = document.getElementById("board-assignment-title");
       const progressText = document.getElementById("board-progress-text");
-      const progressUnitLabel = progressText ? progressText.nextElementSibling : null;
+      const progressUnitLabel = document.getElementById("board-progress-unit");
       const scoreHanamaru = document.getElementById("score-hanamaru-slot");
       const grid = document.getElementById("word-boxes-grid");
 
@@ -4763,12 +5813,14 @@
       const totalCount = items.length;
       const doneCount = state.completedWords.size;
       if (progressText) {
-        progressText.textContent = `${doneCount} out of ${totalCount}`;
+        progressText.textContent = isDialogue
+          ? L.boardProgressDialogue(doneCount, totalCount)
+          : L.boardProgressWords(doneCount, totalCount);
       }
       if (progressUnitLabel) {
         progressUnitLabel.textContent = isDialogue
-          ? "sentences pronounced"
-          : "words pronounced";
+          ? L.boardUnitDialogue
+          : L.boardUnitWords;
       }
 
       if (scoreHanamaru) {
@@ -4795,6 +5847,7 @@
     }
 
     function renderElementaryWordCards(grid, assignment, words) {
+      const L = t();
       words.forEach((item, index) => {
         const isMatched = state.completedWords.has(index);
         const isAttempted = state.attemptedWords.has(index);
@@ -4818,18 +5871,18 @@
                 isActive
                   ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-slate-900 shadow flex items-center gap-1.5 animate-pulse">
                        <span class="w-2 h-2 rounded-full bg-rose-600"></span>
-                       Listening
+                       ${L.cardBadgeListening}
                      </span>`
                   : isMatched
                     ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300">
-                         ✓ Great!
+                         ${L.cardBadgeGreat}
                        </span>`
                     : isAttempted
                       ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                           ▲ Try Again
+                           ${L.cardBadgeTryAgain}
                          </span>`
                       : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold opacity-65">
-                           Tap Card to Speak
+                           ${L.cardBadgeTapSpeak}
                          </span>`
               }
             </div>
@@ -4860,10 +5913,10 @@
               state.showJpHints
                 ? `<div class="mt-2 px-3.5 py-1 rounded-xl inline-block text-lg font-bold shadow-sm border"
                         style="background: var(--accent-soft); border-color: var(--card-border); color: var(--accent-primary);">
-                     ${item.jp || ""}
+                     ${escapeHtml(item.jp || "")}
                    </div>`
                 : `<div class="mt-1.5 text-xs font-medium opacity-55">
-                     ${isActive ? "Say the word out loud now!" : "Tap card to check pronunciation"}
+                     ${isActive ? L.cardSubActive : L.cardSubIdle}
                    </div>`
             }
           </div>
@@ -4888,8 +5941,8 @@
             isActive
               ? `<div class="w-full mt-1.5 z-10">
                    <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-700 dark:text-amber-300 mb-1">
-                     <span>Mic Active</span>
-                     <span id="active-mic-timer-secs">${state.micSecondsLeft || 10}s left</span>
+                     <span>${L.cardTimerActive}</span>
+                     <span id="active-mic-timer-secs">${L.cardTimerLeft(state.micSecondsLeft || 10)}</span>
                    </div>
                    <div class="w-full h-2 rounded-full bg-black/15 dark:bg-white/15 overflow-hidden">
                      <div id="active-mic-timer-bar" class="h-full bg-amber-500 rounded-full transition-all duration-100" style="width: 100%;"></div>
@@ -4916,6 +5969,7 @@
     }
 
     function renderDialogueSentenceRows(grid, sentences) {
+      const L = t();
       sentences.forEach((item, index) => {
         const isMatched = state.completedWords.has(index);
         const isAttempted = state.attemptedWords.has(index);
@@ -4932,11 +5986,14 @@
         if (feedback && Array.isArray(feedback.words)) {
           sentenceTokensHtml = feedback.words
             .map((w) => {
+              if (w.status === "ignored") {
+                return `<span class="px-1 py-0.5 font-bold opacity-70">${escapeHtml(w.text)}</span>`;
+              }
               if (w.status === "skipped") {
                 return `
                   <span class="inline-flex flex-col items-center px-1.5 py-0.5 rounded-lg bg-slate-200/80 dark:bg-slate-700/80 border border-slate-400/50">
                     <span class="text-xs font-extrabold leading-none text-slate-600 dark:text-slate-300 mb-0.5">SKIP</span>
-                    <span class="font-bold text-slate-700 dark:text-slate-200">${w.text}</span>
+                    <span class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(w.text)}</span>
                   </span>
                 `;
               }
@@ -4944,7 +6001,7 @@
                 return `
                   <span class="inline-flex flex-col items-center px-1.5 py-0.5 rounded-lg bg-emerald-500/15">
                     <span class="text-sm font-black leading-none text-emerald-600 dark:text-emerald-400 mb-0.5">○</span>
-                    <span class="font-bold text-emerald-700 dark:text-emerald-300">${w.text}</span>
+                    <span class="font-bold text-emerald-700 dark:text-emerald-300">${escapeHtml(w.text)}</span>
                   </span>
                 `;
               }
@@ -4952,14 +6009,14 @@
                 return `
                   <span class="inline-flex flex-col items-center px-1.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/60">
                     <span class="text-sm font-black leading-none text-amber-600 dark:text-amber-400 mb-0.5">▲</span>
-                    <span class="font-bold text-amber-800 dark:text-amber-200 underline decoration-wavy decoration-amber-500">${w.text}</span>
+                    <span class="font-bold text-amber-800 dark:text-amber-200 underline decoration-wavy decoration-amber-500">${escapeHtml(w.text)}</span>
                   </span>
                 `;
               }
               return `
                 <span class="inline-flex flex-col items-center px-1.5 py-0.5 rounded-lg bg-rose-500/15 border border-rose-400/60">
                   <span class="text-sm font-black leading-none text-rose-600 dark:text-rose-400 mb-0.5">−</span>
-                  <span class="font-bold text-rose-700 dark:text-rose-300 opacity-80">${w.text}</span>
+                  <span class="font-bold text-rose-700 dark:text-rose-300 opacity-80">${escapeHtml(w.text)}</span>
                 </span>
               `;
             })
@@ -4969,9 +6026,9 @@
           sentenceTokensHtml = previewTokens
             .map((tok) => {
               if (tok.isBracketed) {
-                return `<span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-400/40" title="Japanese proper noun (skipped during speech check)">${tok.displayText}</span>`;
+                return `<span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-400/40" title="Japanese proper noun (skipped during speech check)">${escapeHtml(tok.displayText)}</span>`;
               }
-              return `<span>${tok.displayText}</span>`;
+              return `<span>${escapeHtml(tok.displayText)}</span>`;
             })
             .join(" ");
         }
@@ -4981,12 +6038,12 @@
             ? `<div class="flex items-center gap-1.5 mt-1">
                  ${
                    feedback.hasExtra
-                     ? `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-300">+ Extra word spoken</span>`
+                     ? `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-300">${L.rowBadgeExtra}</span>`
                      : ""
                  }
                  ${
                    feedback.hasOmitted
-                     ? `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-300">− Word skipped</span>`
+                     ? `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-300">${L.rowBadgeOmitted}</span>`
                      : ""
                  }
                </div>`
@@ -5001,11 +6058,11 @@
           <div class="flex items-center justify-between gap-3.5">
             <div class="flex flex-col items-center justify-center flex-shrink-0 w-24">
               <span class="w-full text-center px-2 py-1.5 rounded-xl font-display font-bold text-sm border shadow-sm truncate ${speakerBadgeClass}"
-                    title="${speakerName} (Display label only — not spoken)">
-                ${speakerName}
+                    title="${escapeHtmlAttr(speakerName)}">
+                ${escapeHtml(speakerName)}
               </span>
               <span class="text-[10px] font-semibold opacity-60 mt-1">
-                Line ${index + 1}
+                ${L.rowLineLabel(index + 1)}
               </span>
             </div>
 
@@ -5022,14 +6079,14 @@
                      </div>`
                   : isAttempted
                     ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
-                         ▲ Retry All
+                         ${L.rowBadgeRetryAll}
                        </span>`
                     : isActive
                       ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-900 animate-pulse">
-                           Listening...
+                           ${L.rowBadgeListening}
                          </span>`
                       : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold opacity-60 hidden sm:inline">
-                           Tap to Read
+                           ${L.rowBadgeTapRead}
                          </span>`
               }
             </div>
@@ -5041,8 +6098,8 @@
             isActive
               ? `<div class="w-full pt-1">
                    <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-700 dark:text-amber-300 mb-1">
-                     <span>Mic Active — Read the sentence aloud</span>
-                     <span id="active-mic-timer-secs">${state.micSecondsLeft || 30}s left</span>
+                     <span>${L.rowTimerActive}</span>
+                     <span id="active-mic-timer-secs">${L.cardTimerLeft(state.micSecondsLeft || 30)}</span>
                    </div>
                    <div class="w-full h-2 rounded-full bg-black/15 dark:bg-white/15 overflow-hidden">
                      <div id="active-mic-timer-bar" class="h-full bg-amber-500 rounded-full transition-all duration-100" style="width: 100%;"></div>
@@ -5062,7 +6119,7 @@
 
     /**
      * =========================================================================
-     * 11. CSV PARSER, SPLIT SAMPLE CSV DOWNLOADS & APPEND-ONLY IMPORTER
+     * 12. CSV PARSER, SPLIT SAMPLE CSV DOWNLOADS & APPEND-ONLY IMPORTER
      * =========================================================================
      */
     function escapeCsvCell(val) {
@@ -5265,7 +6322,7 @@
           const jp = jpCol !== -1 ? (cols[jpCol] || "").trim() : "";
           const tolRaw = tolCol !== -1 ? (cols[tolCol] || "").trim() : "";
           const tolerances = tolRaw
-            ? tolRaw.split(/[|,]/).map((t) => t.trim()).filter(Boolean)
+            ? tolRaw.split(/[|,]/).map((s) => s.trim()).filter(Boolean)
             : [];
           const art = emojiCol !== -1 && (cols[emojiCol] || "").trim()
             ? (cols[emojiCol] || "").trim()
@@ -5313,7 +6370,7 @@
 
     /**
      * =========================================================================
-     * 12. TEACHER STUDIO (PIN 1990, BUILT-IN EDITOR & SELF-SAVING HTML)
+     * 13. TEACHER STUDIO (PIN 1990, BUILT-IN EDITOR & SELF-SAVING HTML)
      * =========================================================================
      */
     function setTeacherStatus(msg) {
@@ -5347,7 +6404,7 @@
         openTeacherStudio();
       } else {
         playRetryGentleTone();
-        if (err) err.textContent = "Incorrect PIN. Try again.";
+        if (err) err.textContent = t().pinError;
         if (input) {
           input.value = "";
           input.focus();
@@ -5438,10 +6495,10 @@
             <span class="text-xl flex-shrink-0">${pal.emoji}</span>
             <div class="min-w-0">
               <div class="font-display font-bold text-sm truncate" style="color: var(--accent-primary);">
-                ${item.phonics}
+                ${escapeHtml(item.phonics)}
               </div>
               <div class="text-xs font-medium truncate opacity-80">
-                ${item.title}
+                ${escapeHtml(item.title)}
               </div>
               <div class="text-[10px] font-bold opacity-60">
                 ${isDial ? `Dialogue • ${count} lines` : `Word Set • ${count} words`}
@@ -5872,10 +6929,133 @@
 
     /**
      * =========================================================================
-     * 13. CONTEXT-AWARE HELP MODAL
+     * 14. CONTEXT-SPECIFIC HELP PAGES (GRADE 3-9, ASSIGNMENT TYPE & TEACHER UI)
+     *     Localized dynamically in English, 簡単英語, and 日本語
      * =========================================================================
      */
-    function openHelpModal() {
+    const GRADE_HELP_CONTENT = {
+      3: {
+        en: {
+          focus: "Grade 3 Learning Focus: Starter Alphabet Sounds & Short Vowels",
+          goal: "Listen to basic letter sounds (a, b, c, d, e) and short vowel words (cat, dog, sun, cup), then repeat them clearly.",
+          tip: "Tap the speaker icon (🔊) first to hear the rhythm, then tap the card and say the word while the gold glow is active."
+        },
+        easy_en: {
+          focus: "Grade 3 Goal: Easy Alphabet & Short Words",
+          goal: "Listen to basic letter sounds (a, b, c) and short words (cat, dog, sun). Try saying them out loud!",
+          tip: "First tap 🔊 to listen. Next tap the card and say the word!"
+        },
+        ja: {
+          focus: "小学3年生の学習ポイント：アルファベットの音と基本単語",
+          goal: "a, b, c などの基本の音や、cat, dog, sun などの短い英単語の音を聞いて、声に出して練習します。",
+          tip: "まずスピーカー（🔊）をタップしてお手本を聞き、次にカードをタップして枠が金色に光っている間に発音しましょう。"
+        }
+      },
+      4: {
+        en: {
+          focus: "Grade 4 Learning Focus: Digraphs (sh, ch, th, ph) & Blends",
+          goal: "Practice two-letter sound teams like 'sh' (ship), 'ch' (cheese), 'th' (three), and 'ph' (phone).",
+          tip: "Notice the underlined letters on each card—focus on pronouncing those highlighted letter teams clearly!"
+        },
+        easy_en: {
+          focus: "Grade 4 Goal: Two-Letter Sounds (sh, ch, th)",
+          goal: "Practice special letter teams like 'sh' (ship) and 'ch' (cheese).",
+          tip: "Look at the underlined letters on the card and say them clearly!"
+        },
+        ja: {
+          focus: "小学4年生の学習ポイント：2文字で1つの音（sh, ch, th, ph）",
+          goal: "ship の sh や cheese の ch など、2つの文字が合わさって作る特別な音に慣れていきましょう。",
+          tip: "単語の下線が引かれた文字に注目して、口の形を意識しながら発音してみましょう。"
+        }
+      },
+      5: {
+        en: {
+          focus: "Grade 5 Learning Focus: Long Vowels (ae, ee, oa) & Magic E",
+          goal: "Distinguish long vowel sounds like 'rain / cake' (ae), 'tree / sea' (ee), and 'boat / home' (oa).",
+          tip: "Need a vocabulary hint? Tap the 単語 button at the top-right of the blackboard to show or hide Japanese meanings."
+        },
+        easy_en: {
+          focus: "Grade 5 Goal: Long Vowel Sounds (ae, ee, oa)",
+          goal: "Practice long vowel words like 'rain', 'cake', 'tree', and 'boat'.",
+          tip: "Tap 単語 at the top right of the board to see Japanese meanings!"
+        },
+        ja: {
+          focus: "小学5年生の学習ポイント：長母音（ae, ee, oa）とサイレントE",
+          goal: "rain・cake の長いAの音や、tree・boat などの母音チームの音を聞き分けて発音します。",
+          tip: "意味を確認したいときは、黒板右上の「単語」ボタンを押すと日本語の意味を表示できます。"
+        }
+      },
+      6: {
+        en: {
+          focus: "Grade 6 Learning Focus: R-Controlled Vowels (ar) & Vowel Teams (igh, oo, ai/ay)",
+          goal: "Master richer phonics patterns such as 'car / park' (ar), 'light / night' (igh), and 'school / moon' (oo) before Junior High.",
+          tip: "Aim for a red Hanamaru stamp on every card! If you get an orange triangle (▲), listen with 🔊 and try again."
+        },
+        easy_en: {
+          focus: "Grade 6 Goal: AR, IGH, OO & AI/AY Words",
+          goal: "Practice words like 'car', 'light', 'school', and 'train' to get ready for Junior High!",
+          tip: "Try to get a red circle (○) on every card. If you see ▲, listen with 🔊 and try again!"
+        },
+        ja: {
+          focus: "小学6年生の学習ポイント：Rを含む母音（ar）や igh・oo・ai/ay",
+          goal: "中学校の英語に向けて、car・light・school・train などの少し長い単語も自信を持って発音できるようにします。",
+          tip: "すべてのカードで赤い花まる（○）を目指しましょう！オレンジの三角（▲）が出たら 🔊 で確認して再挑戦できます。"
+        }
+      },
+      7: {
+        en: {
+          focus: "Grade 7 Learning Focus: Junior High Dialogues & Full-Sentence Reading",
+          goal: "Read complete English sentences aloud in conversational dialogues between characters like Kenta and Emma.",
+          tip: "Speaker badges (Kenta, Emma, Narrator) are visual labels only—do NOT speak the speaker's name, just read the sentence!"
+        },
+        easy_en: {
+          focus: "Grade 7 Goal: Reading Short Conversations",
+          goal: "Read the whole English sentence out loud in dialogues.",
+          tip: "Do not read the name badge (like Kenta or Narrator). Only read the English sentence!"
+        },
+        ja: {
+          focus: "中学1年生の学習ポイント：対話文の音読とフルセンテンス発音",
+          goal: "Kenta や Emma などの会話文を、単語ごとではなく1文通して自然につなげて読む練習をします。",
+          tip: "左側の名前バッジ（Kenta や Narrator）は発音せず、右側の英文だけを読み上げてください。"
+        }
+      },
+      8: {
+        en: {
+          focus: "Grade 8 Learning Focus: Everyday Conversations, Contractions & Japanese Proper Nouns",
+          goal: "Read multi-clause sentences smoothly, including contractions (I'm, can't, that's) and cultural topics.",
+          tip: "Words in [brackets] like [Sapporo] or [ramen] are Japanese proper nouns—the checker automatically marks them SKIP so you won't be penalized."
+        },
+        easy_en: {
+          focus: "Grade 8 Goal: Smooth Sentences & [Bracketed] Words",
+          goal: "Read longer sentences smoothly with natural speed.",
+          tip: "Words inside [brackets] like [Sapporo] are Japanese words—they are marked SKIP automatically!"
+        },
+        ja: {
+          focus: "中学2年生の学習ポイント：まとまりのある会話文と短縮形・固有名詞",
+          goal: "短縮形（I'm, can't など）を含む少し長めの英文を、意味のまとまりを意識してスムーズに音読します。",
+          tip: "[Sapporo] や [ramen] のように [ ] で囲まれた日本語の固有名詞は自動的に「SKIP」判定されるため、減点されません。"
+        }
+      },
+      9: {
+        en: {
+          focus: "Grade 9 Learning Focus: Extended Reading Passages & Self-Correction",
+          goal: "Read authentic Junior High 3rd-year textbook passages (such as OriHime) with clear phrasing and accuracy.",
+          tip: "After reading a line, inspect the word-by-word marks: ○ (correct), ▲ (mispronounced), and − (skipped), then tap the box to re-read if needed."
+        },
+        easy_en: {
+          focus: "Grade 9 Goal: Reading Longer Stories & Checking Every Word",
+          goal: "Read longer story lines clearly from start to finish.",
+          tip: "Check the marks above each word: ○ = Good, ▲ = Try again, − = Missed word."
+        },
+        ja: {
+          focus: "中学3年生の学習ポイント：長文パッセージの音読と単語別フィードバック",
+          goal: "OriHime などの長文リーディング教材を、区切りやイントネーションに気をつけて正確に音読します。",
+          tip: "読み終わった後に各単語の上に出る記号（○＝正解、▲＝発音注意、−＝読み飛ばし）を見て、苦手な箇所を直しましょう。"
+        }
+      }
+    };
+
+    function openHelpModal(forceContext = null) {
       playTapSound();
       const modal = document.getElementById("help-modal");
       const badgeEl = document.getElementById("help-modal-badge");
@@ -5884,10 +7064,377 @@
       const bodyEl = document.getElementById("help-modal-body");
       if (!modal || !bodyEl) return;
 
-      if (state.currentPage === 0) {
-        if (badgeEl) badgeEl.textContent = "Welcome Selector";
-        if (titleEl) titleEl.textContent = "Choose Your School Level & Grade";
-        if (subtitleEl) subtitleEl.textContent = "Select your school group first, then tap your grade";
+      const lang = state.language || "en";
+      const teacherModal = document.getElementById("teacher-studio-modal");
+      const isTeacherOpen =
+        forceContext === "teacher" ||
+        (teacherModal && !teacherModal.classList.contains("hidden"));
+
+      // 1. TEACHER STUDIO UI HELP
+      if (isTeacherOpen) {
+        if (lang === "ja") {
+          badgeEl.textContent = "先生用スタジオ ガイド";
+          titleEl.textContent = "先生用スタジオの使い方";
+          subtitleEl.textContent = "CSVの読み込み・レッスン編集・HTML書き出し手順";
+          bodyEl.innerHTML = `
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                1. CSVテンプレートのダウンロードとアップロード（追記方式）
+              </h3>
+              <p class="opacity-90">
+                「⬇ 小学校サンプルCSV」または「⬇ 中学校サンプルCSV」をダウンロードして Excel 等で編集できます。日本語Excel（Shift-JIS）とUTF-8の両方に自動対応しており、「📤 CSVアップロード（追加）」で既存データに<strong>追記</strong>されます。
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                2. レッスンの編集・Narrator設定・Skip Word機能
+              </h3>
+              <p class="opacity-90">
+                左側の学年タブ（G3〜G9）から課題を選び、<strong>Title</strong>（大見出し）・<strong>Subtitle</strong>（副題）・100種類の背景テーマを編集できます。中学校の対話編集では <strong>Narrator</strong> ボタンまたは話者名入力、および日本語固有名詞を <code>[ ]</code> で囲む <strong>Skip Word</strong> ボタンが使えます。
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                3. 更新版HTMLの保存と公開（GitHub Pages / Googleサイト）
+              </h3>
+              <p class="opacity-90">
+                右上の「💾 HTMLを保存・ダウンロード」を押すと、編集内容が組み込まれた <code>baro_phonics_check.html</code> が保存されます。GitHub Pages にアップロードする場合はファイル名を <code>index.html</code> に変更してください。
+              </p>
+            </div>
+          `;
+        } else if (lang === "easy_en") {
+          badgeEl.textContent = "Teacher Guide";
+          titleEl.textContent = "How to Use Teacher Studio";
+          subtitleEl.textContent = "Upload CSV files, edit lessons, and save your HTML file";
+          bodyEl.innerHTML = `
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                1. Upload CSV Files (Adds to Existing Lessons)
+              </h3>
+              <p class="opacity-90">
+                Download <strong>Elementary Sample CSV</strong> or <strong>Junior High Sample CSV</strong> to see the columns. When you click <strong>Upload CSV</strong>, new lessons are added to the existing list.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                2. Edit Words, Sentences &amp; Skip Words
+              </h3>
+              <p class="opacity-90">
+                Pick a grade (<strong>G3–G9</strong>) on the left to edit the <strong>Title</strong>, <strong>Subtitle</strong>, and scene picture. For Junior High lines, choose <strong>Narrator</strong> or type a speaker name, and click <strong>Skip Word</strong> to wrap Japanese names in <code>[brackets]</code>.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                3. Save HTML File
+              </h3>
+              <p class="opacity-90">
+                Click <strong>Save HTML</strong> at the top right to download <code>baro_phonics_check.html</code> with all your edits saved inside. Rename it to <code>index.html</code> for GitHub Pages.
+              </p>
+            </div>
+          `;
+        } else {
+          badgeEl.textContent = "Teacher Studio Guide";
+          titleEl.textContent = "Teacher Studio — Authoring & CSV Guide";
+          subtitleEl.textContent = "Manage CSV imports, edit lessons, and export standalone HTML";
+          bodyEl.innerHTML = `
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                1. CSV Templates &amp; Append-Only Import
+              </h3>
+              <p class="opacity-90">
+                Download <strong>Sample Elementary CSV</strong> (<code>grade,title,subtitle,word,jp,tolerances,emoji</code>) or <strong>Sample Junior High CSV</strong> (<code>grade,title,subtitle,speaker,sentence</code>). Uploading a CSV automatically detects UTF-8 or Japanese Shift-JIS encoding, assigns a random classroom scene, and <strong>appends</strong> new sets without deleting existing lessons.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                2. Editing Lessons, Speakers &amp; [Bracketed] Skip Words
+              </h3>
+              <p class="opacity-90">
+                Select any grade tab (<strong>G3–G9</strong>) on the left to edit <strong>Title</strong>, <strong>Subtitle</strong>, and choose from 100 card scenes. In Junior High dialogue mode, toggle <strong>Narrator</strong> or enter a character name, and use <strong>Skip Word</strong> to wrap Japanese proper nouns in <code>[brackets]</code>.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                3. Save &amp; Download Standalone HTML
+              </h3>
+              <p class="opacity-90">
+                Click <strong>Save &amp; Download HTML</strong> to generate an updated self-contained <code>baro_phonics_check.html</code> file. Rename it to <code>index.html</code> when uploading to GitHub Pages so all student iPads see your updated lessons.
+              </p>
+            </div>
+          `;
+        }
+        modal.classList.remove("hidden");
+        return;
+      }
+
+      // 2. BLACKBOARD VIEW (ASSIGNMENT-TYPE SPECIFIC HELP)
+      if (state.currentPage === 2 && state.currentAssignment) {
+        const isDialogue = isDialogueAssignment(state.currentAssignment);
+        if (isDialogue) {
+          if (lang === "ja") {
+            badgeEl.textContent = "中学校 黒板ガイド（音読・対話）";
+            titleEl.textContent = "対話・リーディング課題の進め方";
+            subtitleEl.textContent = "英文を1文ずつ声に出して読み、単語ごとの判定を確認しよう";
+            bodyEl.innerHTML = `
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  1. 文のボックスをタップして音読する（30秒間）
+                </h3>
+                <p class="opacity-90">
+                  読みたい文のボックスをタップするとマイクが<strong>30秒間</strong>オンになります。左側の話者名（<em>Kenta</em> や <em>Narrator</em>）は読まずに、英文全体を声に出して読んでください。
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  2. 単語ごとのフィードバック記号と [ ] のスキップ表示
+                </h3>
+                <p class="opacity-90">
+                  <strong>○</strong> ＝ 正しく発音できた単語 ／ <strong>▲</strong> ＝ 発音に注意が必要な単語 ／ <strong>−</strong> ＝ 読み飛ばした単語です。<code>[OriHime]</code> のように角かっこで囲まれた固有名詞は自動的に <strong>SKIP</strong> と表示されます。
+                </p>
+              </div>
+            `;
+          } else if (lang === "easy_en") {
+            badgeEl.textContent = "Reading Board Help";
+            titleEl.textContent = "How to Read Sentences Aloud";
+            subtitleEl.textContent = "Tap a sentence box and read the whole line";
+            bodyEl.innerHTML = `
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  1. Tap a Line &amp; Speak (30 Seconds)
+                </h3>
+                <p class="opacity-90">
+                  Tap any sentence box to turn on the mic for <strong>30 seconds</strong>. Do not read the name badge (like <em>Kenta</em> or <em>Narrator</em>)—read the English sentence out loud!
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  2. Check Word Marks (○, ▲, −)
+                </h3>
+                <p class="opacity-90">
+                  <strong>○</strong> = Good! &nbsp; <strong>▲</strong> = Try again &nbsp; <strong>−</strong> = Missed word. Words in <code>[brackets]</code> are marked <strong>SKIP</strong> automatically.
+                </p>
+              </div>
+            `;
+          } else {
+            badgeEl.textContent = "Junior High Blackboard Guide";
+            titleEl.textContent = "How to Practice Reading & Dialogue";
+            subtitleEl.textContent = "Speak each sentence clearly and review word-by-word feedback";
+            bodyEl.innerHTML = `
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  1. Tap a Sentence Box &amp; Read Aloud (30s Mic)
+                </h3>
+                <p class="opacity-90">
+                  Tap anywhere on a sentence box to activate the microphone for <strong>30 seconds</strong>. Speaker badges like <em>Kenta</em> or <em>Narrator</em> are visual labels only—read the full English sentence out loud!
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  2. Word-by-Word Feedback &amp; [Bracketed] Words
+                </h3>
+                <p class="opacity-90">
+                  <strong>○</strong> indicates a matched word, <strong>▲</strong> highlights a mispronounced word, and <strong>−</strong> marks a skipped word. Japanese proper nouns in <code>[brackets]</code> are automatically marked <strong>SKIP</strong>.
+                </p>
+              </div>
+            `;
+          }
+        } else {
+          // Elementary Word Card Assignment Help
+          if (lang === "ja") {
+            badgeEl.textContent = "小学校 黒板ガイド（単語カード）";
+            titleEl.textContent = "フォニックス単語カードの練習方法";
+            subtitleEl.textContent = "カードを聞いて、マイクに向かって発音しよう！";
+            bodyEl.innerHTML = `
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  1. 単語カードをタップして発音する（10秒間）
+                </h3>
+                <p class="opacity-90">
+                  黒板の単語カードをタップすると枠が金色に光り、マイクが<strong>10秒間</strong>聞き取ります。はっきりとした声で英単語を発音しましょう！
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  2. お手本音声（🔊）・日本語ヒント（単語）・花まる判定
+                </h3>
+                <p class="opacity-90">
+                  カード右上の <strong>🔊</strong> でお手本の発音を聞けます。黒板右上の <strong>単語</strong> ボタンで日本語の意味を表示／非表示にできます。正解すると赤い<strong>花まる（○）</strong>、おしいときは<strong>オレンジの三角（▲）</strong>がつきます。
+                </p>
+              </div>
+            `;
+          } else if (lang === "easy_en") {
+            badgeEl.textContent = "Word Card Help";
+            titleEl.textContent = "How to Practice Phonics Words";
+            subtitleEl.textContent = "Listen with 🔊, tap a card, and speak!";
+            bodyEl.innerHTML = `
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  1. Tap a Word Card &amp; Speak (10 Seconds)
+                </h3>
+                <p class="opacity-90">
+                  Tap a card on the board. When it glows gold, the mic is on for <strong>10 seconds</strong>. Say the English word clearly!
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  2. Listen Button (🔊) &amp; Japanese Hint (単語)
+                </h3>
+                <p class="opacity-90">
+                  Tap <strong>🔊</strong> to hear the word. Tap <strong>単語</strong> at the top right to see the Japanese meaning. Get a red circle (○) on every card!
+                </p>
+              </div>
+            `;
+          } else {
+            badgeEl.textContent = "Elementary Blackboard Guide";
+            titleEl.textContent = "How to Practice Phonics Words";
+            subtitleEl.textContent = "Tap a word card, listen to the model audio, and speak into the mic";
+            bodyEl.innerHTML = `
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  1. Tap a Word Card to Activate the Mic (10s)
+                </h3>
+                <p class="opacity-90">
+                  Tap any vocabulary card on the blackboard. The card glows gold while the microphone listens for <strong>10 seconds</strong>. Say the English word clearly!
+                </p>
+              </div>
+              <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+                <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                  2. Model Audio (🔊), Japanese Hint (単語) &amp; Stamps
+                </h3>
+                <p class="opacity-90">
+                  Tap <strong>🔊</strong> to hear the model pronunciation, or toggle <strong>単語</strong> at the top right to show Japanese meanings. Correct words earn a red <strong>Hanamaru (○)</strong>; close attempts show an orange triangle (<strong>▲</strong>).
+                </p>
+              </div>
+            `;
+          }
+        }
+        modal.classList.remove("hidden");
+        return;
+      }
+
+      // 3. STUDENT DESK VIEW (GRADE-SPECIFIC HELP FOR GRADES 3–9)
+      if (state.currentPage === 1) {
+        const g = state.selectedGrade || 5;
+        const gData = (GRADE_HELP_CONTENT[g] && GRADE_HELP_CONTENT[g][lang]) || GRADE_HELP_CONTENT[5].en;
+        const L = t();
+
+        if (lang === "ja") {
+          badgeEl.textContent = `${L.gradeLabel(g)} 学習ガイド`;
+          titleEl.textContent = `${L.gradeLabel(g)}のフォニックス＆発音練習`;
+          subtitleEl.textContent = "自分の学年に合わせた学習ポイントと操作手順";
+          bodyEl.innerHTML = `
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                🎯 ${gData.focus}
+              </h3>
+              <p class="opacity-90 mb-2">${gData.goal}</p>
+              <p class="text-xs font-semibold opacity-80">💡 ヒント：${gData.tip}</p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                📋 課題の始め方
+              </h3>
+              <p class="opacity-90">
+                左側のメニューで学年（<strong>3年〜9年</strong>）を切り替えられます。中央の課題カードをタップして内容を確認し、<strong>「すすむ →」</strong>を押すと黒板画面に移動します。
+              </p>
+            </div>
+          `;
+        } else if (lang === "easy_en") {
+          badgeEl.textContent = `${L.gradeLabel(g)} Study Guide`;
+          titleEl.textContent = `${L.gradeLabel(g)} Speaking Tips`;
+          subtitleEl.textContent = "How to pick a lesson on your desk";
+          bodyEl.innerHTML = `
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                🎯 ${gData.focus}
+              </h3>
+              <p class="opacity-90 mb-2">${gData.goal}</p>
+              <p class="text-xs font-semibold opacity-80">💡 Tip: ${gData.tip}</p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                📋 How to Start
+              </h3>
+              <p class="opacity-90">
+                Pick a grade on the left bar, tap any lesson card, and tap <strong>Continue →</strong> to go to the board!
+              </p>
+            </div>
+          `;
+        } else {
+          badgeEl.textContent = `${L.gradeLabel(g)} Study Guide`;
+          titleEl.textContent = `${L.gradeLabel(g)} Phonics & Pronunciation Guide`;
+          subtitleEl.textContent = "Tailored goals and tips for your selected grade level";
+          bodyEl.innerHTML = `
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                🎯 ${gData.focus}
+              </h3>
+              <p class="opacity-90 mb-2">${gData.goal}</p>
+              <p class="text-xs font-semibold opacity-80">💡 Tip: ${gData.tip}</p>
+            </div>
+            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+                📋 Stepping Up to the Blackboard
+              </h3>
+              <p class="opacity-90">
+                Use the vertical bar on the left to switch between <strong>Grades 3–9</strong> (or tap <strong>← Menu</strong> to return to the school-level screen). Tap any assignment card and press <strong>Proceed →</strong> to start speaking!
+              </p>
+            </div>
+          `;
+        }
+        modal.classList.remove("hidden");
+        return;
+      }
+
+      // 4. WELCOME HALLWAY SELECTOR HELP (PAGE 0)
+      if (lang === "ja") {
+        badgeEl.textContent = "スタート画面ガイド";
+        titleEl.textContent = "学校グループと学年の選び方";
+        subtitleEl.textContent = "最初に学校グループを選び、次に自分の学年をタップしよう";
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+            <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+              1. 学校グループを選ぶ
+            </h3>
+            <p class="opacity-90">
+              小学3・4年生は<strong>「小下（３・４年）」</strong>、小学5・6年生は<strong>「小上（５・６）」</strong>、中学1〜3年生は<strong>「中学生」</strong>をタップしてください。
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+            <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+              2. 表示言語の切り替え（EN / 簡単EN / 日本語）
+            </h3>
+            <p class="opacity-90">
+              画面右上のボタンで、<strong>English</strong>（通常の英語）・<strong>簡単英語</strong>（やさしい英語）・<strong>日本語</strong>をいつでも切り替えられます。
+            </p>
+          </div>
+        `;
+      } else if (lang === "easy_en") {
+        badgeEl.textContent = "Start Guide";
+        titleEl.textContent = "Pick Your School & Grade";
+        subtitleEl.textContent = "Tap your school group first, then tap your grade";
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+            <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+              1. Tap Your School Card
+            </h3>
+            <p class="opacity-90">
+              Tap <strong>小下（３・４年）</strong> for Grade 3–4, <strong>小上（５・６）</strong> for Grade 5–6, or <strong>中学生</strong> for Grade 7–9.
+            </p>
+          </div>
+          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
+            <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
+              2. Change Language Anytime
+            </h3>
+            <p class="opacity-90">
+              Use <strong>EN / 簡単EN / 日本語</strong> at the top right to change the display language anytime.
+            </p>
+          </div>
+        `;
+      } else {
+        badgeEl.textContent = "Welcome Selector Guide";
+        titleEl.textContent = "Choose Your School Level & Grade";
+        subtitleEl.textContent = "Select your school group first, then tap your grade";
         bodyEl.innerHTML = `
           <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
             <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
@@ -5899,79 +7446,10 @@
           </div>
           <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
             <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
-              2. Choose Your Specific Grade
+              2. Switch Display Language Anytime (EN / 簡単EN / 日本語)
             </h3>
             <p class="opacity-90">
-              Next, tap your exact grade card (such as <strong>Grade 3</strong>, <strong>Grade 5</strong>, or <strong>Grade 8</strong>) to enter the classroom!
-            </p>
-          </div>
-        `;
-      } else if (state.currentPage === 2 && state.currentAssignment) {
-        const isDialogue = isDialogueAssignment(state.currentAssignment);
-        if (isDialogue) {
-          if (badgeEl) badgeEl.textContent = "Junior High Blackboard Guide";
-          if (titleEl) titleEl.textContent = "How to Practice Reading & Dialogue";
-          if (subtitleEl) subtitleEl.textContent = "Speak each sentence clearly and check word-by-word feedback";
-          bodyEl.innerHTML = `
-            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
-              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
-                1. Tap a Sentence Box &amp; Read Aloud
-              </h3>
-              <p class="opacity-90">
-                Tap anywhere on a sentence box to turn on the microphone (active for <strong>30 seconds</strong>). Speaker names like <em>Kenta</em> or <em>Narrator</em> are labels only — read the English sentence out loud!
-              </p>
-            </div>
-            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
-              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
-                2. Word-by-Word Feedback &amp; Bracketed Words
-              </h3>
-              <p class="opacity-90">
-                <strong>○</strong> means correct, <strong>▲</strong> means mispronounced, <strong>−</strong> means skipped, and <strong>[Bracketed]</strong> Japanese names show <strong>SKIP</strong> automatically.
-              </p>
-            </div>
-          `;
-        } else {
-          if (badgeEl) badgeEl.textContent = "Elementary Blackboard Guide";
-          if (titleEl) titleEl.textContent = "How to Practice Phonics Words";
-          if (subtitleEl) subtitleEl.textContent = "Tap a word card, listen, and speak into the microphone";
-          bodyEl.innerHTML = `
-            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
-              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
-                1. Tap a Word Card to Activate the Mic
-              </h3>
-              <p class="opacity-90">
-                Tap any vocabulary card on the blackboard. The card will glow gold and the microphone will listen for <strong>10 seconds</strong>. Say the English word clearly!
-              </p>
-            </div>
-            <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
-              <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
-                2. Hear the Model Pronunciation (🔊) &amp; Toggle Japanese (単語)
-              </h3>
-              <p class="opacity-90">
-                Tap <strong>🔊</strong> to hear the word spoken aloud, or tap <strong>単語</strong> at the top right of the blackboard to show or hide Japanese meanings.
-              </p>
-            </div>
-          `;
-        }
-      } else {
-        if (badgeEl) badgeEl.textContent = "Student Desk Guide";
-        if (titleEl) titleEl.textContent = "How to Use Baro Phonics Check";
-        if (subtitleEl) subtitleEl.textContent = "Choose your grade and assignment to begin!";
-        bodyEl.innerHTML = `
-          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
-            <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
-              1. Pick Your Grade &amp; Assignment Card
-            </h3>
-            <p class="opacity-90">
-              Select <strong>Grade 3–9</strong> from the left vertical grade bar (or tap <strong>← Menu</strong> to return to the hallway selector) and tap any assignment card to preview it.
-            </p>
-          </div>
-          <div class="p-4 rounded-2xl border" style="background: var(--accent-soft); border-color: var(--card-border);">
-            <h3 class="font-display font-bold text-base mb-1" style="color: var(--accent-primary);">
-              2. Step Up to the Blackboard
-            </h3>
-            <p class="opacity-90">
-              Tap <strong>Proceed →</strong> to zoom onto the classroom blackboard and practice speaking each word or sentence into your microphone!
+              Use the top-right toggle to switch between <strong>English</strong>, <strong>簡単英語</strong> (Easy English), and <strong>日本語</strong> (Japanese) at any time without losing your progress.
             </p>
           </div>
         `;
@@ -5987,7 +7465,7 @@
 
     /**
      * =========================================================================
-     * 14. GLOBAL EVENT WIRING & INITIALIZATION
+     * 15. GLOBAL EVENT WIRING & INITIALIZATION
      * =========================================================================
      */
     function syncMuteButtonsUI() {
@@ -5995,9 +7473,10 @@
       const muteBtn = document.getElementById("btn-mute-toggle");
       const hwMuteIcon = document.getElementById("hw-mute-icon");
       const hwMuteBtn = document.getElementById("btn-hw-mute");
+      const L = t();
 
       const iconChar = state.isMuted ? "🔇" : "🔊";
-      const labelText = state.isMuted ? "Unmute Sound Effects" : "Mute Sound Effects";
+      const labelText = state.isMuted ? L.unmuteTitle : L.muteTitle;
 
       if (muteIcon) muteIcon.textContent = iconChar;
       if (muteBtn) {
@@ -6011,6 +7490,24 @@
     }
 
     function setupEventListeners() {
+      // Full-Screen Language Selector Cards (Initial Landing Screen)
+      document.querySelectorAll("[data-lang-choice]").forEach((card) => {
+        card.addEventListener("click", () => {
+          playTapSound();
+          const chosen = card.getAttribute("data-lang-choice") || "en";
+          setLanguage(chosen, true);
+        });
+      });
+
+      // Persistent 3-Way Language Pills (Top Bar & Hallway Quick Controls)
+      document.querySelectorAll(".lang-pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playTapSound();
+          const chosen = btn.getAttribute("data-lang-pill") || "en";
+          setLanguage(chosen, false);
+        });
+      });
+
       // Hallway Welcome Screen Step 1: Tier Option Cards -> Opens Step 2 Grade Range
       document.querySelectorAll(".tier-select-card").forEach((card) => {
         card.addEventListener("click", () => {
@@ -6022,7 +7519,7 @@
       // Hallway Welcome Screen Step 2: Back to Tier Cards
       document.getElementById("btn-hallway-back-tiers")?.addEventListener("click", backToHallwayTierStep);
 
-      // Hallway Quick Controls (Mute & Theme)
+      // Hallway Quick Controls (Mute, Theme, Help)
       document.getElementById("btn-hw-mute")?.addEventListener("click", () => {
         state.isMuted = !state.isMuted;
         syncMuteButtonsUI();
@@ -6033,6 +7530,8 @@
         playTapSound();
         applyTheme(state.theme === "light" ? "dark" : "light");
       });
+
+      document.getElementById("btn-hw-help")?.addEventListener("click", () => openHelpModal());
 
       // Top Bar Logo Button
       document.getElementById("btn-home-logo")?.addEventListener("click", () => {
@@ -6066,7 +7565,8 @@
       });
 
       // Help Modal
-      document.getElementById("btn-help-open")?.addEventListener("click", openHelpModal);
+      document.getElementById("btn-help-open")?.addEventListener("click", () => openHelpModal());
+      document.getElementById("btn-teacher-help")?.addEventListener("click", () => openHelpModal("teacher"));
       document.getElementById("btn-help-close")?.addEventListener("click", () => {
         playTapSound();
         closeHelpModal();
@@ -6235,7 +7735,7 @@
         const htmlStr = buildStandaloneHtmlString();
         navigator.clipboard?.writeText(htmlStr);
         const btn = document.getElementById("btn-copy-full-html");
-        if (btn) btn.textContent = "Copied!";
+        if (btn) btn.textContent = t().exportCopied;
       });
 
       document.getElementById("btn-close-export-modal")?.addEventListener("click", () => {
@@ -6269,6 +7769,7 @@
 
       prepareEmbedSplashScreen();
       applyTheme("light");
+      applyLanguageToUI();
       initAmbientParticles();
       renderGradePills();
       renderAssignmentGrid();
