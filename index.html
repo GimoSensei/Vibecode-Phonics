@@ -3487,6 +3487,8 @@
       dialogueTranscript: "",
       dialogueSilenceTimerId: null,
       lastInterimWord: "",
+      wordCandidates: [],
+      wordSilenceTimerId: null,
       streamersAnimId: null,
       entranceAnimId: null,
       entranceTimerId: null,
@@ -4760,6 +4762,11 @@
             evaluateDialogueTranscript(state.dialogueTranscript.trim());
             return;
           }
+          if (!isDialogue && state.wordCandidates.length > 0) {
+            // Out of time but a word was heard: score it instead of discarding it.
+            evaluateSpokenTranscript(state.wordCandidates.slice());
+            return;
+          }
           state.activeWordIndex = null;
           stopListening();
 
@@ -5818,6 +5825,25 @@
       if (text) evaluateDialogueTranscript(text);
     }
 
+    function clearWordSilenceTimer() {
+      if (state.wordSilenceTimerId) {
+        clearTimeout(state.wordSilenceTimerId);
+        state.wordSilenceTimerId = null;
+      }
+    }
+
+    // iPad Safari often never marks a result as final and may not end the session until
+    // the timer runs out. So single words are scored once the heard text stops changing.
+    function armWordSilenceTimer() {
+      clearWordSilenceTimer();
+      state.wordSilenceTimerId = setTimeout(() => {
+        state.wordSilenceTimerId = null;
+        if (state.activeWordIndex !== null && state.wordCandidates.length > 0) {
+          evaluateSpokenTranscript(state.wordCandidates.slice());
+        }
+      }, 900);
+    }
+
     // Shows a message on the mic strip and resets the active card.
     function failListening(indicatorText, hintText, isError) {
       const matchIndicator = document.getElementById("speech-match-indicator");
@@ -5885,32 +5911,33 @@
           return;
         }
 
-        let interimText = "";
+        // Collect every guess from every result, final or not.
+        const candidates = [];
         let hasFinalResult = false;
-        const finalCandidates = [];
-        for (let i = event.resultIndex; i < event.results.length; i++) {
+        for (let i = 0; i < event.results.length; i++) {
           const result = event.results[i];
-          if (result.isFinal) {
-            hasFinalResult = true;
-            for (let alt = 0; alt < result.length; alt++) {
-              const cand = normalizePhrase(result[alt].transcript);
-              if (cand && !finalCandidates.includes(cand)) finalCandidates.push(cand);
-            }
-          } else {
-            interimText += result[0].transcript;
+          if (result.isFinal) hasFinalResult = true;
+          for (let alt = 0; alt < result.length; alt++) {
+            const cand = normalizePhrase(result[alt].transcript);
+            if (cand && !candidates.includes(cand)) candidates.push(cand);
           }
         }
-        if (interimText.trim()) state.lastInterimWord = interimText.trim();
+        if (candidates.length === 0) return;
+        state.wordCandidates = candidates;
+        state.lastInterimWord = candidates[0];
 
-        const displayTranscript = finalCandidates[0] || interimText.trim();
-        if (micBox && displayTranscript) {
+        if (micBox) {
           micBox.classList.remove("empty", "italic");
           micBox.classList.add("has-speech");
-          micBox.textContent = displayTranscript;
+          micBox.textContent = candidates[0];
         }
 
-        if (hasFinalResult && state.activeWordIndex !== null) {
-          evaluateSpokenTranscript(finalCandidates);
+        if (state.activeWordIndex === null) return;
+        if (hasFinalResult) {
+          clearWordSilenceTimer();
+          evaluateSpokenTranscript(candidates);
+        } else {
+          armWordSilenceTimer();
         }
       };
 
@@ -5951,8 +5978,8 @@
             evaluateDialogueTranscript(text);
             return;
           }
-        } else if (state.lastInterimWord) {
-          evaluateSpokenTranscript([normalizePhrase(state.lastInterimWord)]);
+        } else if (state.wordCandidates.length > 0) {
+          evaluateSpokenTranscript(state.wordCandidates.slice());
           return;
         }
         failListening(L.matchNoSpeech, isDialogue ? L.micPausedDialogue : L.micPausedWord, false);
@@ -6153,6 +6180,7 @@
       state.activeWordIndex = index;
       state.dialogueTranscript = "";
       state.lastInterimWord = "";
+      state.wordCandidates = [];
 
       const items = getAssignmentItems(state.currentAssignment);
       const item = items[index];
@@ -6201,6 +6229,7 @@
     function stopListening() {
       clearMicTimer();
       clearDialogueSilenceTimer();
+      clearWordSilenceTimer();
       state.isListening = false;
       const rec = state.recognition;
       state.recognition = null;
