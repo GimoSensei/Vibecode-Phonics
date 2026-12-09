@@ -110,53 +110,6 @@
     }
 
     /* =========================================================================
-       EMBEDDED SPLASH SCREEN (LAUNCHES NEW TOP-LEVEL TAB FROM GOOGLE SITES)
-       ========================================================================= */
-    #embed-splash-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
-      background:
-        radial-gradient(circle at 25% 20%, rgba(255, 248, 214, 0.42) 0%, transparent 55%),
-        linear-gradient(180deg, #7ec8e3 0%, #dff4f3 58%, #c98b4e 58%, #9e622b 100%);
-      overflow: hidden;
-    }
-
-    #embed-splash-screen.hidden-splash {
-      display: none !important;
-    }
-
-    @keyframes splashBtnPulse {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-        box-shadow: 0 14px 32px rgba(46, 111, 64, 0.38), 0 0 0 0 rgba(46, 111, 64, 0.45);
-      }
-      50% {
-        transform: translateY(-2px) scale(1.025);
-        box-shadow: 0 18px 38px rgba(46, 111, 64, 0.48), 0 0 0 10px rgba(46, 111, 64, 0);
-      }
-    }
-
-    .splash-start-btn {
-      animation: splashBtnPulse 2.2s infinite ease-in-out;
-      text-decoration: none;
-    }
-
-    .splash-start-btn:hover {
-      animation: none;
-      transform: translateY(-3px) scale(1.03);
-    }
-
-    .splash-start-btn:active {
-      animation: none;
-      transform: scale(0.97);
-    }
-
-    /* =========================================================================
        FULL-SCREEN LANGUAGE SELECTOR SCREEN (SHOWN BEFORE GRADE SELECTION)
        ========================================================================= */
     #language-selector-screen {
@@ -769,56 +722,36 @@
     .chalkboard-slate .custom-scroll::-webkit-scrollbar-thumb {
       background: rgba(255, 255, 255, 0.35);
     }
+
+    /* =========================================================================
+       IPAD READABILITY: larger small and medium text.
+       The 2xl-and-up headings, the word cards and the assignment card titles
+       (.keep-font) keep their original sizes. These rules use "body .x" so they
+       beat Tailwind's single-class rules at every breakpoint.
+       ========================================================================= */
+    body { font-size: 1.125rem; }
+    body .text-xs:not(.keep-font)   { font-size: 0.97rem;  line-height: 1.4; }
+    body .text-sm:not(.keep-font)   { font-size: 1.06rem;  line-height: 1.45; }
+    body .text-base:not(.keep-font) { font-size: 1.19rem;  line-height: 1.5; }
+    body .text-lg:not(.keep-font)   { font-size: 1.31rem;  line-height: 1.5; }
+    body .text-xl:not(.keep-font)   { font-size: 1.44rem;  line-height: 1.4; }
+    body .text-\[10px\]:not(.keep-font) { font-size: 13px; }
+    body .text-\[11px\]:not(.keep-font) { font-size: 14px; }
+    @media (min-width: 640px) {
+      body .sm\:text-xs:not(.keep-font)   { font-size: 0.97rem; line-height: 1.4; }
+      body .sm\:text-sm:not(.keep-font)   { font-size: 1.06rem; line-height: 1.45; }
+      body .sm\:text-base:not(.keep-font) { font-size: 1.19rem; line-height: 1.5; }
+      body .sm\:text-lg:not(.keep-font)   { font-size: 1.31rem; line-height: 1.5; }
+    }
+    @media (min-width: 1024px) {
+      body .lg\:text-base:not(.keep-font) { font-size: 1.19rem; line-height: 1.5; }
+      body .lg\:text-lg:not(.keep-font)   { font-size: 1.31rem; line-height: 1.5; }
+      body .lg\:text-xl:not(.keep-font)   { font-size: 1.44rem; line-height: 1.4; }
+    }
   </style>
 </head>
 <body>
   <div id="app-viewport">
-    <!-- =====================================================================
-         SMART EMBED SPLASH SCREEN (AUTO-SHOWN INSIDE GOOGLE SITES EMBED)
-         Opens standalone webpage in a new browser tab so microphone works!
-         ===================================================================== -->
-    <section id="embed-splash-screen" class="hidden-splash" aria-label="Launch Baro Phonics Check">
-      <div class="w-full max-w-lg rounded-3xl p-6 sm:p-9 text-center border-4 shadow-2xl backdrop-blur-md relative z-10"
-           style="background: rgba(255, 253, 246, 0.96); border-color: #a66a32; color: #23201b;">
-        <div class="w-20 h-20 rounded-3xl mx-auto mb-4 flex items-center justify-center text-white font-display font-bold text-4xl shadow-lg"
-             style="background: #2E6F40;">
-          あA
-        </div>
-
-        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2"
-             style="background: rgba(46, 111, 64, 0.12); color: #2E6F40;">
-          <span>Interactive Classroom Pronunciation</span>
-        </div>
-
-        <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-stone-900">
-          Baro Phonics Check
-        </h1>
-
-        <p class="text-sm sm:text-base font-medium text-stone-600 mt-2 mb-6 leading-relaxed">
-          Tap <strong>Start</strong> below to open the classroom in its own browser tab so your microphone works!
-        </p>
-
-        <a id="btn-splash-launch"
-           href="#launch"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="splash-start-btn w-full py-4 px-6 rounded-2xl font-display font-bold text-xl sm:text-2xl text-white flex items-center justify-center gap-3 cursor-pointer"
-           style="background: #2E6F40;">
-          <span>▶</span>
-          <span>Start Phonics Check</span>
-          <span class="text-lg">↗</span>
-        </a>
-
-        <div class="mt-4 pt-3 border-t border-stone-200/80 flex items-center justify-center">
-          <button id="btn-splash-inline-preview"
-                  type="button"
-                  class="text-xs font-semibold text-stone-500 hover:text-stone-800 underline underline-offset-4 transition">
-            Preview inside this page without microphone
-          </button>
-        </div>
-      </div>
-    </section>
-
     <!-- =====================================================================
          NEW: FULL-SCREEN LANGUAGE SELECTOR SCREEN (BEFORE GRADE SELECTION)
          ===================================================================== -->
@@ -1438,7 +1371,7 @@
       <button id="btn-home-logo" type="button"
               class="flex items-center gap-2 text-left cursor-pointer rounded-xl px-1.5 py-1 -ml-1 transition hover:opacity-85 active:scale-95 min-w-0"
               title="Return to Grade Selector / Main Page">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm text-white font-display font-bold text-lg flex-shrink-0"
+        <div class="keep-font w-9 h-9 rounded-xl flex items-center justify-center shadow-sm text-white font-display font-bold text-lg flex-shrink-0"
              style="background: var(--accent-primary);">
           <span>あA</span>
         </div>
@@ -1781,7 +1714,18 @@
           Amazing job! You pronounced all 6 phonics words!
         </p>
 
+        <div id="congrats-recap" class="hidden -mt-3 mb-5 text-left rounded-2xl border-2 px-4 py-3"
+             style="background: var(--accent-soft); border-color: var(--card-border);">
+          <div id="congrats-recap-title" class="text-sm font-extrabold mb-2" style="color: var(--accent-primary);"></div>
+          <div id="congrats-recap-list" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto custom-scroll"></div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button id="btn-congrats-retry" type="button"
+                  class="hidden sm:col-span-2 py-3.5 px-5 rounded-2xl font-bold text-base shadow-lg transition hover:opacity-95 active:scale-95"
+                  style="background: #e63946; color: #fff;">
+            Practice missed again
+          </button>
           <button id="btn-review-page" type="button"
                   class="py-3.5 px-5 rounded-2xl font-bold text-base border-2 transition hover:opacity-85 active:scale-95"
                   style="border-color: var(--accent-primary); color: var(--accent-primary);">
@@ -2140,59 +2084,1236 @@
   ],
   "5": [
     {
-      "id": "g5-ae",
-      "phonics": "ae ai",
-      "title": "Long A & Rainy Day Words",
+      "id": "g5-v01",
+      "phonics": "Pg. 2・あいさつ",
+      "title": "Greetings",
+      "scene": "morning_classroom",
+      "words": [
+        { "word": "Hello", "jp": "こんにちは", "tolerances": [], "art": "👋" },
+        { "word": "Hi", "jp": "やあ、こんにちは", "tolerances": ["high", "hai", "hey"], "art": "🙋" },
+        { "word": "Goodbye", "jp": "さようなら", "tolerances": ["good-bye", "good bye", "bye"], "art": "👋" },
+        { "word": "See you", "jp": "またね", "tolerances": ["see ya"], "art": "🤝" },
+        { "word": "Good morning", "jp": "おはようございます", "tolerances": [], "art": "🌅" }
+      ]
+    },
+    {
+      "id": "g5-v02",
+      "phonics": "Pg. 2・一日の時間",
+      "title": "Times of Day",
+      "scene": "new_year_sunrise",
+      "words": [
+        { "word": "Morning", "jp": "朝", "tolerances": [], "art": "🌅" },
+        { "word": "Afternoon", "jp": "午後", "tolerances": [], "art": "🌞" },
+        { "word": "Evening", "jp": "夕方、晩", "tolerances": [], "art": "🌆" },
+        { "word": "Night", "jp": "夜", "tolerances": ["knight"], "art": "🌃" }
+      ]
+    },
+    {
+      "id": "g5-v03",
+      "phonics": "Pg. 2・天気",
+      "title": "Weather",
       "scene": "rainy_lake",
       "words": [
-        { "word": "rain", "jp": "あめ", "tolerances": ["reign", "rein"], "art": "rain" },
-        { "word": "cake", "jp": "ケーキ", "tolerances": [], "art": "cake" },
-        { "word": "train", "jp": "でんしゃ", "tolerances": [], "art": "train" },
-        { "word": "lake", "jp": "みずうみ", "tolerances": [], "art": "lake" },
-        { "word": "paint", "jp": "えのぐ", "tolerances": [], "art": "paint" },
-        { "word": "gate", "jp": "もん", "tolerances": ["gait"], "art": "gate" }
+        { "word": "Sunny", "jp": "晴れの", "tolerances": [], "art": "☀️" },
+        { "word": "Cloudy", "jp": "くもりの", "tolerances": [], "art": "☁️" },
+        { "word": "Rainy", "jp": "雨の", "tolerances": [], "art": "🌧️" },
+        { "word": "Snowy", "jp": "雪の", "tolerances": [], "art": "❄️" },
+        { "word": "Hot", "jp": "暑い", "tolerances": [], "art": "🥵" },
+        { "word": "Cool", "jp": "涼しい", "tolerances": [], "art": "🍃" },
+        { "word": "Cold", "jp": "寒い", "tolerances": [], "art": "🥶" }
       ]
     },
     {
-      "id": "g5-ee",
-      "phonics": "ee ea",
-      "title": "Long E & Green Forest",
-      "scene": "green_meadow",
+      "id": "g5-v04",
+      "phonics": "Pg. 2・一週間",
+      "title": "Days of the Week",
+      "scene": "library_study",
       "words": [
-        { "word": "tree", "jp": "木", "tolerances": [], "art": "tree" },
-        { "word": "bee", "jp": "ハチ", "tolerances": ["be", "b"], "art": "bee" },
-        { "word": "sea", "jp": "うみ", "tolerances": ["see", "c"], "art": "sea" },
-        { "word": "leaf", "jp": "はっぱ", "tolerances": [], "art": "leaf" },
-        { "word": "sheep", "jp": "ヒツジ", "tolerances": [], "art": "sheep" },
-        { "word": "read", "jp": "よむ", "tolerances": ["reed"], "art": "read" }
+        { "word": "Monday", "jp": "月曜日", "tolerances": [], "art": "📅" },
+        { "word": "Tuesday", "jp": "火曜日", "tolerances": [], "art": "📅" },
+        { "word": "Wednesday", "jp": "水曜日", "tolerances": [], "art": "📅" },
+        { "word": "Thursday", "jp": "木曜日", "tolerances": [], "art": "📅" },
+        { "word": "Friday", "jp": "金曜日", "tolerances": [], "art": "📅" },
+        { "word": "Saturday", "jp": "土曜日", "tolerances": [], "art": "📅" },
+        { "word": "Sunday", "jp": "日曜日", "tolerances": [], "art": "📅" }
       ]
     },
     {
-      "id": "g5-oa",
-      "phonics": "oa ow oe",
-      "title": "Long O & Harbor Boats",
-      "scene": "harbor_sunset",
+      "id": "g5-v05",
+      "phonics": "Pg. 3・気分など",
+      "title": "Feelings",
+      "scene": "rainbow_sky",
       "words": [
-        { "word": "boat", "jp": "ボート", "tolerances": [], "art": "boat" },
-        { "word": "coat", "jp": "コート", "tolerances": [], "art": "coat" },
-        { "word": "road", "jp": "みち", "tolerances": ["rode", "rowed"], "art": "road" },
-        { "word": "snow", "jp": "ゆき", "tolerances": [], "art": "snow" },
-        { "word": "home", "jp": "いえ", "tolerances": [], "art": "home" },
-        { "word": "soap", "jp": "せっけん", "tolerances": [], "art": "soap" }
+        { "word": "busy", "jp": "忙しい", "tolerances": [], "art": "🏃" },
+        { "word": "fine", "jp": "元気な、よい", "tolerances": [], "art": "😊" },
+        { "word": "good", "jp": "よい", "tolerances": [], "art": "👍" },
+        { "word": "happy", "jp": "うれしい、幸せな", "tolerances": [], "art": "😄" },
+        { "word": "hungry", "jp": "おなかがすいた", "tolerances": [], "art": "🤤" },
+        { "word": "sad", "jp": "悲しい", "tolerances": [], "art": "😢" },
+        { "word": "sick", "jp": "病気の、気分が悪い", "tolerances": [], "art": "🤒" },
+        { "word": "sleepy", "jp": "眠い", "tolerances": [], "art": "😴" },
+        { "word": "sorry", "jp": "残念に思う、ごめんなさい", "tolerances": [], "art": "🙏" },
+        { "word": "thirsty", "jp": "のどが渇いた", "tolerances": [], "art": "🥤" },
+        { "word": "tired", "jp": "疲れた", "tolerances": [], "art": "😩" }
       ]
     },
     {
-      "id": "g5-u",
-      "phonics": "u",
-      "title": "Short & Long U Sounds",
+      "id": "g5-v06",
+      "phonics": "Pg. 3・教科など",
+      "title": "School Subjects",
+      "scene": "science_lab",
+      "words": [
+        { "word": "English", "jp": "英語", "tolerances": [], "art": "🔠" },
+        { "word": "Japanese", "jp": "国語", "tolerances": [], "art": "📖" },
+        { "word": "Calligraphy", "jp": "書写（習字）", "tolerances": [], "art": "🖌️" },
+        { "word": "Social Studies", "jp": "社会", "tolerances": [], "art": "🌏" },
+        { "word": "Math", "jp": "算数・数学", "tolerances": [], "art": "➗" },
+        { "word": "Science", "jp": "理科", "tolerances": [], "art": "🔬" },
+        { "word": "Music", "jp": "音楽", "tolerances": [], "art": "🎵" },
+        { "word": "Arts and crafts", "jp": "図画工作", "tolerances": [], "art": "✂️" },
+        { "word": "Home economics", "jp": "家庭科", "tolerances": [], "art": "🍳" },
+        { "word": "P.E.", "jp": "体育", "tolerances": ["pe", "p e", "pea"], "art": "🏃" },
+        { "word": "Moral Education", "jp": "道徳", "tolerances": [], "art": "🤝" },
+        { "word": "The period for integrated studies", "jp": "総合的な学習の時間", "tolerances": [], "art": "🧭" },
+        { "word": "class activities", "jp": "学級活動", "tolerances": [], "art": "🙋" }
+      ]
+    },
+    {
+      "id": "g5-v07",
+      "phonics": "Pg. 4・形",
+      "title": "Shapes",
+      "scene": "art_atelier",
+      "words": [
+        { "word": "Circle", "jp": "円、丸", "tolerances": [], "art": "⭕" },
+        { "word": "Triangle", "jp": "三角形", "tolerances": [], "art": "🔺" },
+        { "word": "Cross", "jp": "十字、バツ印", "tolerances": [], "art": "❌" },
+        { "word": "Heart", "jp": "ハート形", "tolerances": [], "art": "❤️" },
+        { "word": "Square", "jp": "正方形、四角形", "tolerances": [], "art": "🟦" },
+        { "word": "Rectangle", "jp": "長方形", "tolerances": [], "art": "▬" },
+        { "word": "Star", "jp": "星形", "tolerances": [], "art": "⭐" },
+        { "word": "Diamond", "jp": "ひし形、ダイヤ形", "tolerances": [], "art": "🔷" }
+      ]
+    },
+    {
+      "id": "g5-v08",
+      "phonics": "Pg. 4・色",
+      "title": "Colors",
+      "scene": "rainbow_sky",
+      "words": [
+        { "word": "red", "jp": "赤", "tolerances": [], "art": "🔴" },
+        { "word": "blue", "jp": "青", "tolerances": [], "art": "🔵" },
+        { "word": "green", "jp": "緑", "tolerances": [], "art": "🟢" },
+        { "word": "yellow", "jp": "黄色", "tolerances": [], "art": "🟡" },
+        { "word": "pink", "jp": "ピンク色", "tolerances": [], "art": "🌸" },
+        { "word": "black", "jp": "黒", "tolerances": [], "art": "⚫" },
+        { "word": "white", "jp": "白", "tolerances": [], "art": "⚪" },
+        { "word": "orange", "jp": "オレンジ色", "tolerances": [], "art": "🟠" },
+        { "word": "purple", "jp": "紫", "tolerances": [], "art": "🟣" },
+        { "word": "brown", "jp": "茶色", "tolerances": [], "art": "🟤" }
+      ]
+    },
+    {
+      "id": "g5-v09",
+      "phonics": "Pg. 4・時間",
+      "title": "a.m. and p.m.",
+      "scene": "planetarium_dome",
+      "words": [
+        { "word": "a.m.", "jp": "午前", "tolerances": ["am", "a m"], "art": "🌅" },
+        { "word": "p.m.", "jp": "午後", "tolerances": ["pm", "p m"], "art": "🌙" }
+      ]
+    },
+    {
+      "id": "g5-v10",
+      "phonics": "Pg. 5・数０〜１０",
+      "title": "Numbers 0-10",
+      "scene": "robotics_workshop",
+      "words": [
+        { "word": "zero", "jp": "0", "tolerances": [], "art": "0️⃣" },
+        { "word": "one", "jp": "1", "tolerances": ["won"], "art": "1️⃣" },
+        { "word": "two", "jp": "2", "tolerances": ["to", "too"], "art": "2️⃣" },
+        { "word": "three", "jp": "3", "tolerances": [], "art": "3️⃣" },
+        { "word": "four", "jp": "4", "tolerances": ["for"], "art": "4️⃣" },
+        { "word": "five", "jp": "5", "tolerances": [], "art": "5️⃣" },
+        { "word": "six", "jp": "6", "tolerances": [], "art": "6️⃣" },
+        { "word": "seven", "jp": "7", "tolerances": [], "art": "7️⃣" },
+        { "word": "eight", "jp": "8", "tolerances": ["ate"], "art": "8️⃣" },
+        { "word": "nine", "jp": "9", "tolerances": [], "art": "9️⃣" },
+        { "word": "ten", "jp": "10", "tolerances": [], "art": "🔟" }
+      ]
+    },
+    {
+      "id": "g5-v11",
+      "phonics": "Pg. 5・数１１〜２０",
+      "title": "Numbers 11-20",
+      "scene": "coding_hub",
+      "words": [
+        { "word": "eleven", "jp": "11", "tolerances": [], "art": "🔢" },
+        { "word": "twelve", "jp": "12", "tolerances": [], "art": "🔢" },
+        { "word": "thirteen", "jp": "13", "tolerances": [], "art": "🔢" },
+        { "word": "fourteen", "jp": "14", "tolerances": [], "art": "🔢" },
+        { "word": "fifteen", "jp": "15", "tolerances": [], "art": "🔢" },
+        { "word": "sixteen", "jp": "16", "tolerances": [], "art": "🔢" },
+        { "word": "seventeen", "jp": "17", "tolerances": [], "art": "🔢" },
+        { "word": "eighteen", "jp": "18", "tolerances": [], "art": "🔢" },
+        { "word": "nineteen", "jp": "19", "tolerances": [], "art": "🔢" },
+        { "word": "twenty", "jp": "20", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v12",
+      "phonics": "Pg. 5・数２１〜３０",
+      "title": "Numbers 21-30",
+      "scene": "starry_night",
+      "words": [
+        { "word": "twenty-one", "jp": "21", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-two", "jp": "22", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-three", "jp": "23", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-four", "jp": "24", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-five", "jp": "25", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-six", "jp": "26", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-seven", "jp": "27", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-eight", "jp": "28", "tolerances": [], "art": "🔢" },
+        { "word": "twenty-nine", "jp": "29", "tolerances": [], "art": "🔢" },
+        { "word": "thirty", "jp": "30", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v13",
+      "phonics": "Pg. 5・数３１〜４０",
+      "title": "Numbers 31-40",
+      "scene": "space_observatory",
+      "words": [
+        { "word": "thirty-one", "jp": "31", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-two", "jp": "32", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-three", "jp": "33", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-four", "jp": "34", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-five", "jp": "35", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-six", "jp": "36", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-seven", "jp": "37", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-eight", "jp": "38", "tolerances": [], "art": "🔢" },
+        { "word": "thirty-nine", "jp": "39", "tolerances": [], "art": "🔢" },
+        { "word": "forty", "jp": "40", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v14",
+      "phonics": "Pg. 5・数４１〜５０",
+      "title": "Numbers 41-50",
+      "scene": "robotics_workshop",
+      "words": [
+        { "word": "forty-one", "jp": "41", "tolerances": [], "art": "🔢" },
+        { "word": "forty-two", "jp": "42", "tolerances": [], "art": "🔢" },
+        { "word": "forty-three", "jp": "43", "tolerances": [], "art": "🔢" },
+        { "word": "forty-four", "jp": "44", "tolerances": [], "art": "🔢" },
+        { "word": "forty-five", "jp": "45", "tolerances": [], "art": "🔢" },
+        { "word": "forty-six", "jp": "46", "tolerances": [], "art": "🔢" },
+        { "word": "forty-seven", "jp": "47", "tolerances": [], "art": "🔢" },
+        { "word": "forty-eight", "jp": "48", "tolerances": [], "art": "🔢" },
+        { "word": "forty-nine", "jp": "49", "tolerances": [], "art": "🔢" },
+        { "word": "fifty", "jp": "50", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v15",
+      "phonics": "Pg. 5・数５１〜６０",
+      "title": "Numbers 51-60",
+      "scene": "coding_hub",
+      "words": [
+        { "word": "fifty-one", "jp": "51", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-two", "jp": "52", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-three", "jp": "53", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-four", "jp": "54", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-five", "jp": "55", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-six", "jp": "56", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-seven", "jp": "57", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-eight", "jp": "58", "tolerances": [], "art": "🔢" },
+        { "word": "fifty-nine", "jp": "59", "tolerances": [], "art": "🔢" },
+        { "word": "sixty", "jp": "60", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v16",
+      "phonics": "Pg. 5・数６１〜７０",
+      "title": "Numbers 61-70",
+      "scene": "starry_night",
+      "words": [
+        { "word": "sixty-one", "jp": "61", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-two", "jp": "62", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-three", "jp": "63", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-four", "jp": "64", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-five", "jp": "65", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-six", "jp": "66", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-seven", "jp": "67", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-eight", "jp": "68", "tolerances": [], "art": "🔢" },
+        { "word": "sixty-nine", "jp": "69", "tolerances": [], "art": "🔢" },
+        { "word": "seventy", "jp": "70", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v17",
+      "phonics": "Pg. 5・数７１〜８０",
+      "title": "Numbers 71-80",
+      "scene": "space_observatory",
+      "words": [
+        { "word": "seventy-one", "jp": "71", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-two", "jp": "72", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-three", "jp": "73", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-four", "jp": "74", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-five", "jp": "75", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-six", "jp": "76", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-seven", "jp": "77", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-eight", "jp": "78", "tolerances": [], "art": "🔢" },
+        { "word": "seventy-nine", "jp": "79", "tolerances": [], "art": "🔢" },
+        { "word": "eighty", "jp": "80", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v18",
+      "phonics": "Pg. 5・数８１〜９０",
+      "title": "Numbers 81-90",
+      "scene": "robotics_workshop",
+      "words": [
+        { "word": "eighty-one", "jp": "81", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-two", "jp": "82", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-three", "jp": "83", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-four", "jp": "84", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-five", "jp": "85", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-six", "jp": "86", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-seven", "jp": "87", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-eight", "jp": "88", "tolerances": [], "art": "🔢" },
+        { "word": "eighty-nine", "jp": "89", "tolerances": [], "art": "🔢" },
+        { "word": "ninety", "jp": "90", "tolerances": [], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v19",
+      "phonics": "Pg. 5・数９１〜１００",
+      "title": "Numbers 91-100",
+      "scene": "coding_hub",
+      "words": [
+        { "word": "ninety-one", "jp": "91", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-two", "jp": "92", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-three", "jp": "93", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-four", "jp": "94", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-five", "jp": "95", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-six", "jp": "96", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-seven", "jp": "97", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-eight", "jp": "98", "tolerances": [], "art": "🔢" },
+        { "word": "ninety-nine", "jp": "99", "tolerances": [], "art": "🔢" },
+        { "word": "one hundred", "jp": "100", "tolerances": ["a hundred", "hundred"], "art": "🔢" }
+      ]
+    },
+    {
+      "id": "g5-v20",
+      "phonics": "Pg. 6・季節",
+      "title": "Seasons",
+      "scene": "autumn_leaves",
+      "words": [
+        { "word": "spring", "jp": "春", "tolerances": [], "art": "🌸" },
+        { "word": "summer", "jp": "夏", "tolerances": [], "art": "🌻" },
+        { "word": "autumn", "jp": "秋", "tolerances": [], "art": "🍂" },
+        { "word": "fall", "jp": "秋", "tolerances": [], "art": "🍁" },
+        { "word": "winter", "jp": "冬", "tolerances": [], "art": "⛄" }
+      ]
+    },
+    {
+      "id": "g5-v21",
+      "phonics": "Pg. 6・月・年",
+      "title": "Months",
+      "scene": "calligraphy_room",
+      "words": [
+        { "word": "January", "jp": "1月", "tolerances": [], "art": "🗓️" },
+        { "word": "February", "jp": "2月", "tolerances": [], "art": "🗓️" },
+        { "word": "March", "jp": "3月", "tolerances": [], "art": "🗓️" },
+        { "word": "April", "jp": "4月", "tolerances": [], "art": "🗓️" },
+        { "word": "May", "jp": "5月", "tolerances": [], "art": "🗓️" },
+        { "word": "June", "jp": "6月", "tolerances": [], "art": "🗓️" },
+        { "word": "July", "jp": "7月", "tolerances": [], "art": "🗓️" },
+        { "word": "August", "jp": "8月", "tolerances": [], "art": "🗓️" },
+        { "word": "September", "jp": "9月", "tolerances": [], "art": "🗓️" },
+        { "word": "October", "jp": "10月", "tolerances": [], "art": "🗓️" },
+        { "word": "November", "jp": "11月", "tolerances": [], "art": "🗓️" },
+        { "word": "December", "jp": "12月", "tolerances": [], "art": "🗓️" }
+      ]
+    },
+    {
+      "id": "g5-v22",
+      "phonics": "Pg. 6・日づけ１〜１０",
+      "title": "Dates 1-10",
+      "scene": "calligraphy_room",
+      "words": [
+        { "word": "first", "jp": "1日（1番目）", "tolerances": [], "art": "📅" },
+        { "word": "second", "jp": "2日（2番目）", "tolerances": [], "art": "📅" },
+        { "word": "third", "jp": "3日（3番目）", "tolerances": [], "art": "📅" },
+        { "word": "fourth", "jp": "4日（4番目）", "tolerances": [], "art": "📅" },
+        { "word": "fifth", "jp": "5日（5番目）", "tolerances": [], "art": "📅" },
+        { "word": "sixth", "jp": "6日（6番目）", "tolerances": [], "art": "📅" },
+        { "word": "seventh", "jp": "7日（7番目）", "tolerances": [], "art": "📅" },
+        { "word": "eighth", "jp": "8日（8番目）", "tolerances": [], "art": "📅" },
+        { "word": "ninth", "jp": "9日（9番目）", "tolerances": [], "art": "📅" },
+        { "word": "tenth", "jp": "10日（10番目）", "tolerances": [], "art": "📅" }
+      ]
+    },
+    {
+      "id": "g5-v23",
+      "phonics": "Pg. 6・日づけ１１〜２０",
+      "title": "Dates 11-20",
+      "scene": "calligraphy_room",
+      "words": [
+        { "word": "eleventh", "jp": "11日（11番目）", "tolerances": [], "art": "📅" },
+        { "word": "twelfth", "jp": "12日（12番目）", "tolerances": [], "art": "📅" },
+        { "word": "thirteenth", "jp": "13日（13番目）", "tolerances": [], "art": "📅" },
+        { "word": "fourteenth", "jp": "14日（14番目）", "tolerances": [], "art": "📅" },
+        { "word": "fifteenth", "jp": "15日（15番目）", "tolerances": [], "art": "📅" },
+        { "word": "sixteenth", "jp": "16日（16番目）", "tolerances": [], "art": "📅" },
+        { "word": "seventeenth", "jp": "17日（17番目）", "tolerances": [], "art": "📅" },
+        { "word": "eighteenth", "jp": "18日（18番目）", "tolerances": [], "art": "📅" },
+        { "word": "nineteenth", "jp": "19日（19番目）", "tolerances": [], "art": "📅" },
+        { "word": "twentieth", "jp": "20日（20番目）", "tolerances": [], "art": "📅" }
+      ]
+    },
+    {
+      "id": "g5-v24",
+      "phonics": "Pg. 6・日づけ２１〜３１",
+      "title": "Dates 21-31",
+      "scene": "calligraphy_room",
+      "words": [
+        { "word": "twenty-first", "jp": "21日（21番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-second", "jp": "22日（22番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-third", "jp": "23日（23番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-fourth", "jp": "24日（24番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-fifth", "jp": "25日（25番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-sixth", "jp": "26日（26番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-seventh", "jp": "27日（27番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-eighth", "jp": "28日（28番目）", "tolerances": [], "art": "📅" },
+        { "word": "twenty-ninth", "jp": "29日（29番目）", "tolerances": [], "art": "📅" },
+        { "word": "thirtieth", "jp": "30日（30番目）", "tolerances": [], "art": "📅" },
+        { "word": "thirty-first", "jp": "31日（31番目）", "tolerances": [], "art": "📅" }
+      ]
+    },
+    {
+      "id": "g5-v25",
+      "phonics": "Pg. 7・年中行事",
+      "title": "Annual Events",
+      "scene": "festival_lanterns",
+      "words": [
+        { "word": "Birthday", "jp": "誕生日", "tolerances": [], "art": "🎂" },
+        { "word": "New Year's Day", "jp": "元日", "tolerances": ["new years day"], "art": "🎍" },
+        { "word": "Doll's Day", "jp": "ひな祭り", "tolerances": ["dolls day"], "art": "🎎" },
+        { "word": "Children's Day", "jp": "こどもの日", "tolerances": ["childrens day"], "art": "🎏" },
+        { "word": "Star Festival", "jp": "七夕", "tolerances": [], "art": "🎋" },
+        { "word": "Sports Day", "jp": "スポーツの日", "tolerances": [], "art": "🏅" }
+      ]
+    },
+    {
+      "id": "g5-v26",
+      "phonics": "Pg. 8・果物・野菜",
+      "title": "Fruits and Vegetables",
+      "scene": "fruit_market",
+      "words": [
+        { "word": "Apple", "jp": "りんご", "tolerances": [], "art": "🍎" },
+        { "word": "Banana", "jp": "バナナ", "tolerances": [], "art": "🍌" },
+        { "word": "Beans", "jp": "豆", "tolerances": ["bean"], "art": "🫘" },
+        { "word": "Broccoli", "jp": "ブロッコリー", "tolerances": [], "art": "🥦" },
+        { "word": "Cabbage", "jp": "キャベツ", "tolerances": [], "art": "🥬" },
+        { "word": "Carrot", "jp": "にんじん", "tolerances": [], "art": "🥕" },
+        { "word": "Cherry", "jp": "さくらんぼ", "tolerances": [], "art": "🍒" },
+        { "word": "Corn", "jp": "とうもろこし", "tolerances": [], "art": "🌽" },
+        { "word": "Cucumber", "jp": "きゅうり", "tolerances": [], "art": "🥒" },
+        { "word": "Grapes", "jp": "ぶどう", "tolerances": ["grape"], "art": "🍇" },
+        { "word": "Green Pepper", "jp": "ピーマン", "tolerances": [], "art": "🫑" },
+        { "word": "Kiwi Fruit", "jp": "キウイフルーツ", "tolerances": ["kiwifruit", "kiwi"], "art": "🥝" },
+        { "word": "Lemon", "jp": "レモン", "tolerances": [], "art": "🍋" },
+        { "word": "Lettuce", "jp": "レタス", "tolerances": [], "art": "🥬" },
+        { "word": "Mango", "jp": "マンゴー", "tolerances": [], "art": "🥭" },
+        { "word": "Melon", "jp": "メロン", "tolerances": [], "art": "🍈" },
+        { "word": "Mushroom", "jp": "きのこ、マッシュルーム", "tolerances": [], "art": "🍄" },
+        { "word": "Nuts", "jp": "ナッツ、木の実", "tolerances": ["nut"], "art": "🥜" },
+        { "word": "Onion", "jp": "たまねぎ", "tolerances": [], "art": "🧅" },
+        { "word": "Orange", "jp": "オレンジ", "tolerances": [], "art": "🍊" },
+        { "word": "Peach", "jp": "もも", "tolerances": [], "art": "🍑" },
+        { "word": "Pineapple", "jp": "パイナップル", "tolerances": [], "art": "🍍" },
+        { "word": "Potato", "jp": "じゃがいも", "tolerances": [], "art": "🥔" },
+        { "word": "Spinach", "jp": "ほうれん草", "tolerances": [], "art": "🥬" },
+        { "word": "Strawberry", "jp": "いちご", "tolerances": [], "art": "🍓" },
+        { "word": "Tomato", "jp": "トマト", "tolerances": [], "art": "🍅" },
+        { "word": "Watermelon", "jp": "すいか", "tolerances": [], "art": "🍉" }
+      ]
+    },
+    {
+      "id": "g5-v27",
+      "phonics": "Pg. 9・肉・魚など",
+      "title": "Meat and Fish",
+      "scene": "sushi_counter",
+      "words": [
+        { "word": "beef", "jp": "牛肉", "tolerances": [], "art": "🥩" },
+        { "word": "chicken", "jp": "鶏肉", "tolerances": [], "art": "🍗" },
+        { "word": "pork", "jp": "豚肉", "tolerances": [], "art": "🥓" },
+        { "word": "sausage", "jp": "ソーセージ", "tolerances": [], "art": "🌭" },
+        { "word": "fish", "jp": "魚", "tolerances": [], "art": "🐟" },
+        { "word": "octopus", "jp": "たこ", "tolerances": [], "art": "🐙" },
+        { "word": "salmon", "jp": "さけ", "tolerances": [], "art": "🍣" },
+        { "word": "shrimp", "jp": "えび", "tolerances": [], "art": "🦐" },
+        { "word": "cheese", "jp": "チーズ", "tolerances": [], "art": "🧀" },
+        { "word": "egg", "jp": "卵", "tolerances": [], "art": "🥚" }
+      ]
+    },
+    {
+      "id": "g5-v28",
+      "phonics": "Pg. 10・食べ物",
+      "title": "Food",
+      "scene": "curry_kitchen",
+      "words": [
+        { "word": "Fried chicken", "jp": "フライドチキン、から揚げ", "tolerances": [], "art": "🍗" },
+        { "word": "French fries", "jp": "フライドポテト", "tolerances": [], "art": "🍟" },
+        { "word": "Omelet", "jp": "オムレツ", "tolerances": [], "art": "🍳" },
+        { "word": "Steak", "jp": "ステーキ", "tolerances": [], "art": "🥩" },
+        { "word": "Grilled fish", "jp": "焼き魚", "tolerances": [], "art": "🐟" },
+        { "word": "Hamburger", "jp": "ハンバーガー", "tolerances": [], "art": "🍔" },
+        { "word": "Hot dog", "jp": "ホットドッグ", "tolerances": [], "art": "🌭" },
+        { "word": "Pizza", "jp": "ピザ", "tolerances": [], "art": "🍕" },
+        { "word": "Sandwich", "jp": "サンドイッチ", "tolerances": [], "art": "🥪" },
+        { "word": "Spaghetti", "jp": "スパゲッティ", "tolerances": [], "art": "🍝" },
+        { "word": "Curry and rice", "jp": "カレーライス", "tolerances": [], "art": "🍛" },
+        { "word": "Salad", "jp": "サラダ", "tolerances": [], "art": "🥗" },
+        { "word": "Soup", "jp": "スープ", "tolerances": [], "art": "🍲" },
+        { "word": "Jam", "jp": "ジャム", "tolerances": [], "art": "🍓" },
+        { "word": "Noodles", "jp": "めん類", "tolerances": ["noodle"], "art": "🍜" },
+        { "word": "Rice", "jp": "ごはん、米", "tolerances": [], "art": "🍚" },
+        { "word": "Rice ball", "jp": "おにぎり", "tolerances": [], "art": "🍙" },
+        { "word": "bread", "jp": "パン", "tolerances": [], "art": "🍞" }
+      ]
+    },
+    {
+      "id": "g5-v29",
+      "phonics": "Pg. 10・飲み物",
+      "title": "Drinks",
+      "scene": "tea_plantation",
+      "words": [
+        { "word": "tea", "jp": "紅茶、お茶", "tolerances": ["tee"], "art": "🍵" },
+        { "word": "coffee", "jp": "コーヒー", "tolerances": [], "art": "☕" },
+        { "word": "green tea", "jp": "緑茶", "tolerances": [], "art": "🍵" },
+        { "word": "milk", "jp": "牛乳", "tolerances": [], "art": "🥛" },
+        { "word": "juice", "jp": "ジュース", "tolerances": [], "art": "🧃" },
+        { "word": "soda", "jp": "炭酸飲料、ソーダ", "tolerances": [], "art": "🥤" },
+        { "word": "pop", "jp": "炭酸飲料", "tolerances": [], "art": "🥤" },
+        { "word": "mineral water", "jp": "ミネラルウォーター", "tolerances": [], "art": "💧" },
+        { "word": "water", "jp": "水", "tolerances": [], "art": "💧" }
+      ]
+    },
+    {
+      "id": "g5-v30",
+      "phonics": "Pg. 11・デザート",
+      "title": "Desserts",
+      "scene": "ice_cream_parlor",
+      "words": [
+        { "word": "Cake", "jp": "ケーキ", "tolerances": [], "art": "🍰" },
+        { "word": "Candy", "jp": "キャンディー、あめ", "tolerances": [], "art": "🍬" },
+        { "word": "Chocolate", "jp": "チョコレート", "tolerances": [], "art": "🍫" },
+        { "word": "Shaved Ice", "jp": "かき氷", "tolerances": [], "art": "🍧" },
+        { "word": "Ice Cream", "jp": "アイスクリーム", "tolerances": [], "art": "🍦" },
+        { "word": "Pancakes", "jp": "パンケーキ", "tolerances": ["pancake"], "art": "🥞" },
+        { "word": "Parfait", "jp": "パフェ", "tolerances": [], "art": "🍨" },
+        { "word": "Pie", "jp": "パイ", "tolerances": [], "art": "🥧" },
+        { "word": "Pudding", "jp": "プリン", "tolerances": [], "art": "🍮" },
+        { "word": "Donut", "jp": "ドーナツ", "tolerances": [], "art": "🍩" },
+        { "word": "Yogurt", "jp": "ヨーグルト", "tolerances": [], "art": "🥛" },
+        { "word": "Popcorn", "jp": "ポップコーン", "tolerances": [], "art": "🍿" }
+      ]
+    },
+    {
+      "id": "g5-v31",
+      "phonics": "Pg. 11・味・食感",
+      "title": "Taste and Texture",
+      "scene": "ramen_shop",
+      "words": [
+        { "word": "delicious", "jp": "おいしい", "tolerances": [], "art": "😋" },
+        { "word": "fresh", "jp": "新鮮な", "tolerances": [], "art": "🥬" },
+        { "word": "bitter", "jp": "苦い", "tolerances": [], "art": "😖" },
+        { "word": "sour", "jp": "すっぱい", "tolerances": [], "art": "🍋" },
+        { "word": "hot", "jp": "辛い・熱い", "tolerances": [], "art": "🌶️" },
+        { "word": "sweet", "jp": "甘い", "tolerances": [], "art": "🍬" },
+        { "word": "salty", "jp": "しょっぱい、塩辛い", "tolerances": [], "art": "🧂" },
+        { "word": "cold", "jp": "冷たい", "tolerances": [], "art": "🧊" },
+        { "word": "soft", "jp": "やわらかい", "tolerances": [], "art": "🧸" },
+        { "word": "hard", "jp": "かたい", "tolerances": [], "art": "🧱" }
+      ]
+    },
+    {
+      "id": "g5-v32",
+      "phonics": "Pg. 12・動物",
+      "title": "Animals",
+      "scene": "zoo_safari",
+      "words": [
+        { "word": "Bear", "jp": "クマ", "tolerances": ["bare"], "art": "🐻" },
+        { "word": "Bird", "jp": "鳥", "tolerances": [], "art": "🐦" },
+        { "word": "Cat", "jp": "ネコ", "tolerances": [], "art": "🐱" },
+        { "word": "Dog", "jp": "イヌ", "tolerances": [], "art": "🐶" },
+        { "word": "Elephant", "jp": "ゾウ", "tolerances": [], "art": "🐘" },
+        { "word": "Fox", "jp": "キツネ", "tolerances": [], "art": "🦊" },
+        { "word": "Giraffe", "jp": "キリン", "tolerances": [], "art": "🦒" },
+        { "word": "Gorilla", "jp": "ゴリラ", "tolerances": [], "art": "🦍" },
+        { "word": "Horse", "jp": "ウマ", "tolerances": [], "art": "🐴" },
+        { "word": "Koala", "jp": "コアラ", "tolerances": [], "art": "🐨" },
+        { "word": "Lion", "jp": "ライオン", "tolerances": [], "art": "🦁" },
+        { "word": "Monkey", "jp": "サル", "tolerances": [], "art": "🐵" },
+        { "word": "Mouse", "jp": "ネズミ", "tolerances": [], "art": "🐭" },
+        { "word": "Panda", "jp": "パンダ", "tolerances": [], "art": "🐼" },
+        { "word": "Pig", "jp": "ブタ", "tolerances": [], "art": "🐷" },
+        { "word": "Rabbit", "jp": "ウサギ", "tolerances": [], "art": "🐰" },
+        { "word": "Sheep", "jp": "ヒツジ", "tolerances": [], "art": "🐑" },
+        { "word": "Snake", "jp": "ヘビ", "tolerances": [], "art": "🐍" },
+        { "word": "Tiger", "jp": "トラ", "tolerances": [], "art": "🐯" },
+        { "word": "Wild Boar", "jp": "イノシシ", "tolerances": [], "art": "🐗" },
+        { "word": "Zebra", "jp": "シマウマ", "tolerances": [], "art": "🦓" },
+        { "word": "Chicken", "jp": "ニワトリ", "tolerances": [], "art": "🐔" },
+        { "word": "Cow", "jp": "ウシ", "tolerances": [], "art": "🐮" },
+        { "word": "Dolphin", "jp": "イルカ", "tolerances": [], "art": "🐬" },
+        { "word": "Dragon", "jp": "ドラゴン、竜", "tolerances": [], "art": "🐉" },
+        { "word": "Fish", "jp": "魚", "tolerances": [], "art": "🐟" },
+        { "word": "Frog", "jp": "カエル", "tolerances": [], "art": "🐸" },
+        { "word": "Penguin", "jp": "ペンギン", "tolerances": [], "art": "🐧" },
+        { "word": "Whale", "jp": "クジラ", "tolerances": ["wail"], "art": "🐳" }
+      ]
+    },
+    {
+      "id": "g5-v33",
+      "phonics": "Pg. 13・虫",
+      "title": "Insects",
+      "scene": "butterfly_valley",
+      "words": [
+        { "word": "ant", "jp": "アリ", "tolerances": ["aunt"], "art": "🐜" },
+        { "word": "beetle", "jp": "カブトムシ、甲虫", "tolerances": [], "art": "🪲" },
+        { "word": "butterfly", "jp": "チョウ", "tolerances": [], "art": "🦋" },
+        { "word": "dragonfly", "jp": "トンボ", "tolerances": [], "art": "🌾" },
+        { "word": "spider", "jp": "クモ", "tolerances": [], "art": "🕷️" }
+      ]
+    },
+    {
+      "id": "g5-v34",
+      "phonics": "Pg. 13・楽器",
+      "title": "Instruments",
+      "scene": "music_conservatory",
+      "words": [
+        { "word": "drum", "jp": "太鼓、ドラム", "tolerances": [], "art": "🥁" },
+        { "word": "guitar", "jp": "ギター", "tolerances": [], "art": "🎸" },
+        { "word": "keyboard", "jp": "キーボード", "tolerances": [], "art": "🎹" },
+        { "word": "piano", "jp": "ピアノ", "tolerances": [], "art": "🎹" },
+        { "word": "recorder", "jp": "リコーダー", "tolerances": [], "art": "🎶" },
+        { "word": "violin", "jp": "バイオリン", "tolerances": [], "art": "🎻" }
+      ]
+    },
+    {
+      "id": "g5-v35",
+      "phonics": "Pg. 13・スポーツ",
+      "title": "Sports",
+      "scene": "sports_stadium",
+      "words": [
+        { "word": "badminton", "jp": "バドミントン", "tolerances": [], "art": "🏸" },
+        { "word": "baseball", "jp": "野球", "tolerances": [], "art": "⚾" },
+        { "word": "basketball", "jp": "バスケットボール", "tolerances": [], "art": "🏀" },
+        { "word": "dodgeball", "jp": "ドッジボール", "tolerances": [], "art": "🏐" },
+        { "word": "ice hockey", "jp": "アイスホッケー", "tolerances": [], "art": "🏒" },
+        { "word": "rugby", "jp": "ラグビー", "tolerances": [], "art": "🏉" },
+        { "word": "soccer", "jp": "サッカー", "tolerances": [], "art": "⚽" },
+        { "word": "table tennis", "jp": "卓球", "tolerances": [], "art": "🏓" },
+        { "word": "tennis", "jp": "テニス", "tolerances": [], "art": "🎾" },
+        { "word": "volleyball", "jp": "バレーボール", "tolerances": [], "art": "🏐" },
+        { "word": "swimming", "jp": "水泳", "tolerances": [], "art": "🏊" }
+      ]
+    },
+    {
+      "id": "g5-v36",
+      "phonics": "Pg. 14/15・動作",
+      "title": "Action Words",
+      "scene": "track_and_field",
+      "words": [
+        { "word": "buy", "jp": "買う", "tolerances": [], "art": "🛒" },
+        { "word": "get", "jp": "得る、手に入れる", "tolerances": [], "art": "🤲" },
+        { "word": "make", "jp": "作る", "tolerances": [], "art": "🛠️" },
+        { "word": "put", "jp": "置く", "tolerances": [], "art": "⬇️" },
+        { "word": "speak", "jp": "話す", "tolerances": [], "art": "🗣️" },
+        { "word": "teach", "jp": "教える", "tolerances": [], "art": "👩‍🏫" },
+        { "word": "watch", "jp": "見る", "tolerances": [], "art": "👀" },
+        { "word": "change", "jp": "変える、変わる", "tolerances": [], "art": "🔄" },
+        { "word": "cook", "jp": "料理する", "tolerances": [], "art": "🍳" },
+        { "word": "join", "jp": "参加する", "tolerances": [], "art": "🤝" },
+        { "word": "meet", "jp": "会う", "tolerances": ["meat"], "art": "🤝" },
+        { "word": "read", "jp": "読む", "tolerances": ["red", "reed"], "art": "📖" },
+        { "word": "stop", "jp": "止まる、止める", "tolerances": [], "art": "🛑" },
+        { "word": "visit", "jp": "訪れる", "tolerances": [], "art": "🏠" },
+        { "word": "write", "jp": "書く", "tolerances": ["right", "rite"], "art": "✍️" },
+        { "word": "check", "jp": "確認する、チェックする", "tolerances": [], "art": "✅" },
+        { "word": "dance", "jp": "踊る", "tolerances": [], "art": "💃" },
+        { "word": "listen", "jp": "聞く", "tolerances": [], "art": "👂" },
+        { "word": "play", "jp": "遊ぶ、演奏する、する", "tolerances": [], "art": "⚽" },
+        { "word": "run", "jp": "走る", "tolerances": [], "art": "🏃" },
+        { "word": "study", "jp": "勉強する", "tolerances": [], "art": "📚" },
+        { "word": "walk", "jp": "歩く", "tolerances": [], "art": "🚶" },
+        { "word": "bake", "jp": "焼く", "tolerances": [], "art": "🧁" },
+        { "word": "clean", "jp": "掃除する、きれいにする", "tolerances": [], "art": "🧹" },
+        { "word": "do", "jp": "する", "tolerances": [], "art": "🙌" },
+        { "word": "look", "jp": "見る", "tolerances": [], "art": "🔎" },
+        { "word": "practice", "jp": "練習する", "tolerances": [], "art": "🔁" },
+        { "word": "sing", "jp": "歌う", "tolerances": [], "art": "🎤" },
+        { "word": "talk", "jp": "話す", "tolerances": [], "art": "💬" },
+        { "word": "wash", "jp": "洗う", "tolerances": [], "art": "🧼" },
+        { "word": "catch", "jp": "捕まえる", "tolerances": [], "art": "🥎" },
+        { "word": "come", "jp": "来る", "tolerances": [], "art": "👋" },
+        { "word": "drink", "jp": "飲む", "tolerances": [], "art": "🥤" },
+        { "word": "fly", "jp": "飛ぶ", "tolerances": [], "art": "✈️" },
+        { "word": "help", "jp": "助ける、手伝う", "tolerances": [], "art": "🆘" },
+        { "word": "jump", "jp": "跳ぶ", "tolerances": [], "art": "🦘" },
+        { "word": "open", "jp": "開ける、開く", "tolerances": [], "art": "🔓" },
+        { "word": "ride", "jp": "乗る", "tolerances": [], "art": "🚲" },
+        { "word": "smile", "jp": "ほほえむ", "tolerances": [], "art": "😊" },
+        { "word": "start", "jp": "始める、始まる", "tolerances": [], "art": "🚦" },
+        { "word": "touch", "jp": "触る", "tolerances": [], "art": "👆" },
+        { "word": "travel", "jp": "旅行する", "tolerances": [], "art": "🧳" },
+        { "word": "try", "jp": "試す、挑戦する", "tolerances": [], "art": "💪" },
+        { "word": "turn", "jp": "曲がる、回る", "tolerances": [], "art": "↪️" },
+        { "word": "skate", "jp": "スケートをする", "tolerances": [], "art": "⛸️" },
+        { "word": "skateboard", "jp": "スケートボードをする", "tolerances": [], "art": "🛹" },
+        { "word": "ski", "jp": "スキーをする", "tolerances": ["sky"], "art": "⛷️" },
+        { "word": "swim", "jp": "泳ぐ", "tolerances": [], "art": "🏊" },
+        { "word": "turn on", "jp": "（電気などを）つける", "tolerances": [], "art": "💡" },
+        { "word": "turn off", "jp": "（電気などを）消す", "tolerances": [], "art": "🔌" }
+      ]
+    },
+    {
+      "id": "g5-v37",
+      "phonics": "Pg. 16・日課",
+      "title": "Daily Routines",
+      "scene": "cozy_kitchen",
+      "words": [
+        { "word": "brush my teeth", "jp": "歯をみがく", "tolerances": [], "art": "🪥" },
+        { "word": "eat breakfast", "jp": "朝食を食べる", "tolerances": [], "art": "🍳" },
+        { "word": "get up", "jp": "起きる", "tolerances": [], "art": "⏰" },
+        { "word": "go to school", "jp": "学校へ行く", "tolerances": [], "art": "🏫" },
+        { "word": "stay home", "jp": "家にいる", "tolerances": [], "art": "🏠" },
+        { "word": "walk my dog", "jp": "犬の散歩をする", "tolerances": [], "art": "🐕" },
+        { "word": "clean my room", "jp": "部屋を掃除する", "tolerances": [], "art": "🧹" },
+        { "word": "eat dinner", "jp": "夕食を食べる", "tolerances": [], "art": "🍽️" },
+        { "word": "go home", "jp": "家に帰る", "tolerances": [], "art": "🏡" },
+        { "word": "do my homework", "jp": "宿題をする", "tolerances": [], "art": "📝" },
+        { "word": "eat lunch", "jp": "昼食を食べる", "tolerances": [], "art": "🍱" },
+        { "word": "go to bed", "jp": "寝る", "tolerances": [], "art": "🛏️" },
+        { "word": "play with my friends", "jp": "友だちと遊ぶ", "tolerances": [], "art": "👫" },
+        { "word": "take out the garbage", "jp": "ゴミを出す", "tolerances": [], "art": "🗑️" },
+        { "word": "watch TV", "jp": "テレビを見る", "tolerances": [], "art": "📺" },
+        { "word": "leave my house", "jp": "家を出る", "tolerances": [], "art": "🚪" },
+        { "word": "take a bath", "jp": "お風呂に入る", "tolerances": [], "art": "🛁" },
+        { "word": "wash my face", "jp": "顔を洗う", "tolerances": [], "art": "🧼" }
+      ]
+    },
+    {
+      "id": "g5-v38",
+      "phonics": "Pg. 16・すること/したいこと",
+      "title": "Things We Do",
       "scene": "sunny_park",
       "words": [
-        { "word": "sun", "jp": "たいよう", "tolerances": ["son"], "art": "sun" },
-        { "word": "cup", "jp": "コップ", "tolerances": [], "art": "cup" },
-        { "word": "bus", "jp": "バス", "tolerances": [], "art": "bus" },
-        { "word": "duck", "jp": "アヒル", "tolerances": [], "art": "duck" },
-        { "word": "cube", "jp": "キューブ", "tolerances": [], "art": "cube" },
-        { "word": "flute", "jp": "フルート", "tolerances": [], "art": "flute" }
+        { "word": "eat", "jp": "食べる", "tolerances": [], "art": "🍽️" },
+        { "word": "enjoy", "jp": "楽しむ", "tolerances": [], "art": "🥳" },
+        { "word": "go", "jp": "行く", "tolerances": [], "art": "🚶" },
+        { "word": "have", "jp": "持っている、食べる", "tolerances": [], "art": "✋" },
+        { "word": "see", "jp": "見る、会う", "tolerances": ["sea"], "art": "👀" },
+        { "word": "ate", "jp": "食べた（eatの過去形）", "tolerances": ["eight"], "art": "🍽️" },
+        { "word": "enjoyed", "jp": "楽しんだ（enjoyの過去形）", "tolerances": [], "art": "🥳" },
+        { "word": "went", "jp": "行った（goの過去形）", "tolerances": [], "art": "🚶" },
+        { "word": "had", "jp": "持っていた、食べた（haveの過去形）", "tolerances": [], "art": "✋" },
+        { "word": "saw", "jp": "見た、会った（seeの過去形）", "tolerances": [], "art": "👀" }
+      ]
+    },
+    {
+      "id": "g5-v39",
+      "phonics": "Pg. 17・何かをする",
+      "title": "Doing Things",
+      "scene": "school_gymnasium",
+      "words": [
+        { "word": "do judo", "jp": "柔道をする", "tolerances": [], "art": "🥋" },
+        { "word": "Make a paper crane", "jp": "折り鶴を折る", "tolerances": [], "art": "🕊️" },
+        { "word": "Play shogi", "jp": "将棋を指す", "tolerances": [], "art": "♟️" },
+        { "word": "Play soccer", "jp": "サッカーをする", "tolerances": [], "art": "⚽" },
+        { "word": "Speak Chinese", "jp": "中国語を話す", "tolerances": [], "art": "🇨🇳" },
+        { "word": "Play the piano", "jp": "ピアノを弾く", "tolerances": [], "art": "🎹" },
+        { "word": "Ride a unicycle", "jp": "一輪車に乗る", "tolerances": [], "art": "🎪" },
+        { "word": "Speak English", "jp": "英語を話す", "tolerances": [], "art": "🇬🇧" },
+        { "word": "Draw pictures", "jp": "絵を描く", "tolerances": [], "art": "🎨" },
+        { "word": "Snap my fingers", "jp": "指を鳴らす", "tolerances": [], "art": "👌" }
+      ]
+    },
+    {
+      "id": "g5-v40",
+      "phonics": "Pg. 17・感情など",
+      "title": "Likes and Thoughts",
+      "scene": "pet_cafe",
+      "words": [
+        { "word": "like", "jp": "好む、好きである", "tolerances": [], "art": "👍" },
+        { "word": "live", "jp": "住む", "tolerances": [], "art": "🏠" },
+        { "word": "love", "jp": "大好きである、愛する", "tolerances": [], "art": "❤️" },
+        { "word": "think", "jp": "思う、考える", "tolerances": [], "art": "💭" },
+        { "word": "want", "jp": "欲しい", "tolerances": [], "art": "🙏" }
+      ]
+    },
+    {
+      "id": "g5-v41",
+      "phonics": "Pg. 17・食事",
+      "title": "Meals",
+      "scene": "bakery_street",
+      "words": [
+        { "word": "breakfast", "jp": "朝食", "tolerances": [], "art": "🍳" },
+        { "word": "lunch", "jp": "昼食", "tolerances": [], "art": "🍱" },
+        { "word": "dinner", "jp": "夕食", "tolerances": [], "art": "🍽️" },
+        { "word": "snack", "jp": "おやつ、軽食", "tolerances": [], "art": "🍪" }
+      ]
+    },
+    {
+      "id": "g5-v42",
+      "phonics": "Pg. 18・文房具",
+      "title": "School Supplies",
+      "scene": "morning_classroom",
+      "words": [
+        { "word": "Book", "jp": "本", "tolerances": [], "art": "📕" },
+        { "word": "Brush", "jp": "筆、ブラシ", "tolerances": [], "art": "🖌️" },
+        { "word": "Computer", "jp": "コンピューター", "tolerances": [], "art": "💻" },
+        { "word": "Crayon", "jp": "クレヨン", "tolerances": [], "art": "🖍️" },
+        { "word": "Eraser", "jp": "消しゴム", "tolerances": [], "art": "🧽" },
+        { "word": "Glue", "jp": "のり", "tolerances": [], "art": "🧴" },
+        { "word": "Ink", "jp": "インク", "tolerances": [], "art": "🖋️" },
+        { "word": "Magnet", "jp": "磁石", "tolerances": [], "art": "🧲" },
+        { "word": "marker", "jp": "マーカー、サインペン", "tolerances": [], "art": "🖊️" },
+        { "word": "tablet", "jp": "タブレット端末", "tolerances": [], "art": "📱" },
+        { "word": "notebook", "jp": "ノート", "tolerances": [], "art": "📓" },
+        { "word": "pen", "jp": "ペン", "tolerances": [], "art": "🖊️" },
+        { "word": "pencil", "jp": "えんぴつ", "tolerances": [], "art": "✏️" },
+        { "word": "pencil case", "jp": "筆箱", "tolerances": [], "art": "👝" },
+        { "word": "pencil sharpener", "jp": "えんぴつ削り", "tolerances": [], "art": "✏️" },
+        { "word": "ruler", "jp": "定規", "tolerances": [], "art": "📏" },
+        { "word": "scissors", "jp": "はさみ", "tolerances": ["scissor"], "art": "✂️" },
+        { "word": "stapler", "jp": "ホッチキス", "tolerances": [], "art": "📎" },
+        { "word": "textbook", "jp": "教科書", "tolerances": [], "art": "📚" }
+      ]
+    },
+    {
+      "id": "g5-v43",
+      "phonics": "Pg. 19・学校生活",
+      "title": "School Life",
+      "scene": "school_gymnasium",
+      "words": [
+        { "word": "classroom", "jp": "教室", "tolerances": [], "art": "🏫" },
+        { "word": "entrance", "jp": "玄関、入り口", "tolerances": [], "art": "🚪" },
+        { "word": "gym", "jp": "体育館", "tolerances": ["jim"], "art": "🏋️" },
+        { "word": "homework", "jp": "宿題", "tolerances": [], "art": "📝" },
+        { "word": "library", "jp": "図書室、図書館", "tolerances": [], "art": "📚" },
+        { "word": "playground", "jp": "校庭、遊び場", "tolerances": [], "art": "🛝" },
+        { "word": "restroom", "jp": "トイレ", "tolerances": [], "art": "🚻" },
+        { "word": "school", "jp": "学校", "tolerances": [], "art": "🏫" },
+        { "word": "school nurse's office", "jp": "保健室", "tolerances": ["school nurses office"], "art": "🩺" },
+        { "word": "school principal's office", "jp": "校長室", "tolerances": ["school principals office"], "art": "💼" },
+        { "word": "student", "jp": "児童、生徒", "tolerances": [], "art": "🧑‍🎓" },
+        { "word": "swimming pool", "jp": "プール", "tolerances": [], "art": "🏊" },
+        { "word": "teacher's office", "jp": "職員室", "tolerances": ["teachers office"], "art": "🧑‍🏫" }
+      ]
+    },
+    {
+      "id": "g5-v44",
+      "phonics": "Pg. 19・学校行事",
+      "title": "School Events",
+      "scene": "festival_lanterns",
+      "words": [
+        { "word": "entrance ceremony", "jp": "入学式", "tolerances": [], "art": "🌸" },
+        { "word": "drama festival", "jp": "演劇祭、学芸会", "tolerances": [], "art": "🎭" },
+        { "word": "field trip", "jp": "遠足、校外学習", "tolerances": [], "art": "🚌" },
+        { "word": "music festival", "jp": "音楽会", "tolerances": [], "art": "🎶" },
+        { "word": "school trip", "jp": "修学旅行", "tolerances": [], "art": "🚄" },
+        { "word": "sports day", "jp": "運動会、体育祭", "tolerances": [], "art": "🏅" },
+        { "word": "swimming meet", "jp": "水泳大会", "tolerances": [], "art": "🏊" },
+        { "word": "volunteer day", "jp": "ボランティアの日", "tolerances": [], "art": "🙌" },
+        { "word": "graduation ceremony", "jp": "卒業式", "tolerances": [], "art": "🎓" }
+      ]
+    },
+    {
+      "id": "g5-v45",
+      "phonics": "Pg. 20・身の回りのもの",
+      "title": "Things Around Us",
+      "scene": "museum_gallery",
+      "words": [
+        { "word": "ball", "jp": "ボール", "tolerances": ["bawl"], "art": "⚽" },
+        { "word": "balloon", "jp": "風船", "tolerances": [], "art": "🎈" },
+        { "word": "basket", "jp": "かご、バスケット", "tolerances": [], "art": "🧺" },
+        { "word": "bat", "jp": "バット", "tolerances": [], "art": "🏏" },
+        { "word": "box", "jp": "箱", "tolerances": [], "art": "📦" },
+        { "word": "calendar", "jp": "カレンダー", "tolerances": [], "art": "📅" },
+        { "word": "clock", "jp": "掛け時計、置き時計", "tolerances": [], "art": "🕰️" },
+        { "word": "dish", "jp": "お皿", "tolerances": [], "art": "🍽️" },
+        { "word": "garbage", "jp": "ゴミ", "tolerances": [], "art": "🗑️" },
+        { "word": "glass", "jp": "コップ、グラス", "tolerances": [], "art": "🥛" },
+        { "word": "glove", "jp": "グローブ、手袋", "tolerances": [], "art": "🧤" },
+        { "word": "map", "jp": "地図", "tolerances": [], "art": "🗺️" },
+        { "word": "wheelchair", "jp": "車いす", "tolerances": [], "art": "♿" },
+        { "word": "mask", "jp": "マスク", "tolerances": [], "art": "😷" },
+        { "word": "menu", "jp": "メニュー", "tolerances": [], "art": "📋" },
+        { "word": "newspaper", "jp": "新聞", "tolerances": [], "art": "📰" },
+        { "word": "photo", "jp": "写真", "tolerances": [], "art": "📸" },
+        { "word": "picture", "jp": "絵、写真", "tolerances": [], "art": "🖼️" },
+        { "word": "plastic bag", "jp": "レジ袋、ビニール袋", "tolerances": [], "art": "🛍️" },
+        { "word": "present", "jp": "プレゼント", "tolerances": [], "art": "🎁" },
+        { "word": "racket", "jp": "ラケット", "tolerances": ["racquet"], "art": "🏸" },
+        { "word": "smartphone", "jp": "スマートフォン", "tolerances": [], "art": "📱" },
+        { "word": "telephone", "jp": "電話", "tolerances": [], "art": "☎️" },
+        { "word": "treasure", "jp": "宝物", "tolerances": [], "art": "💎" },
+        { "word": "watch", "jp": "腕時計", "tolerances": [], "art": "⌚" },
+        { "word": "cup", "jp": "カップ、コップ", "tolerances": [], "art": "☕" }
+      ]
+    },
+    {
+      "id": "g5-v46",
+      "phonics": "Pg. 20・乗り物",
+      "title": "Vehicles",
+      "scene": "bullet_train_fuji",
+      "words": [
+        { "word": "Airplane", "jp": "飛行機", "tolerances": [], "art": "✈️" },
+        { "word": "bicycle", "jp": "自転車", "tolerances": [], "art": "🚲" },
+        { "word": "boat", "jp": "ボート、小舟", "tolerances": [], "art": "⛵" },
+        { "word": "bus", "jp": "バス", "tolerances": [], "art": "🚌" },
+        { "word": "car", "jp": "車", "tolerances": [], "art": "🚗" },
+        { "word": "ship", "jp": "船", "tolerances": [], "art": "🚢" },
+        { "word": "taxi", "jp": "タクシー", "tolerances": [], "art": "🚕" },
+        { "word": "train", "jp": "電車、列車", "tolerances": [], "art": "🚆" },
+        { "word": "yacht", "jp": "ヨット", "tolerances": [], "art": "🛥️" }
+      ]
+    },
+    {
+      "id": "g5-v47",
+      "phonics": "Pg. 20・家具など",
+      "title": "Furniture",
+      "scene": "cozy_kitchen",
+      "words": [
+        { "word": "bath", "jp": "お風呂", "tolerances": [], "art": "🛁" },
+        { "word": "bed", "jp": "ベッド", "tolerances": [], "art": "🛏️" },
+        { "word": "chair", "jp": "いす", "tolerances": [], "art": "🪑" },
+        { "word": "desk", "jp": "机", "tolerances": [], "art": "🖥️" },
+        { "word": "door", "jp": "ドア", "tolerances": [], "art": "🚪" },
+        { "word": "room", "jp": "部屋", "tolerances": [], "art": "🛋️" },
+        { "word": "table", "jp": "テーブル", "tolerances": [], "art": "🍽️" },
+        { "word": "TV", "jp": "テレビ", "tolerances": ["t v", "tee vee", "television"], "art": "📺" },
+        { "word": "wall", "jp": "壁", "tolerances": [], "art": "🧱" },
+        { "word": "window", "jp": "窓", "tolerances": [], "art": "🪟" }
+      ]
+    },
+    {
+      "id": "g5-v48",
+      "phonics": "Pg. 22・衣服など",
+      "title": "Clothes",
+      "scene": "flower_shop",
+      "words": [
+        { "word": "pants", "jp": "ズボン", "tolerances": [], "art": "👖" },
+        { "word": "cap", "jp": "帽子（つば付き）", "tolerances": [], "art": "🧢" },
+        { "word": "hat", "jp": "帽子（つば広）", "tolerances": [], "art": "👒" },
+        { "word": "shirt", "jp": "シャツ", "tolerances": [], "art": "👔" },
+        { "word": "T-shirt", "jp": "Tシャツ", "tolerances": ["t shirt", "tee shirt", "tshirt"], "art": "👕" },
+        { "word": "vest", "jp": "ベスト、チョッキ", "tolerances": [], "art": "🦺" },
+        { "word": "sweater", "jp": "セーター", "tolerances": [], "art": "🧶" },
+        { "word": "shorts", "jp": "半ズボン", "tolerances": [], "art": "🩳" },
+        { "word": "gloves", "jp": "手袋", "tolerances": ["glove"], "art": "🧤" },
+        { "word": "uniform", "jp": "制服、ユニフォーム", "tolerances": [], "art": "👔" },
+        { "word": "bag", "jp": "かばん、バッグ", "tolerances": [], "art": "🎒" },
+        { "word": "boots", "jp": "ブーツ、長靴", "tolerances": ["boot"], "art": "🥾" },
+        { "word": "shoes", "jp": "靴", "tolerances": ["shoe"], "art": "👟" },
+        { "word": "umbrella", "jp": "傘", "tolerances": [], "art": "☂️" }
+      ]
+    },
+    {
+      "id": "g5-v49",
+      "phonics": "Pg. 22・からだ",
+      "title": "Body Parts",
+      "scene": "swimming_pool",
+      "words": [
+        { "word": "ear", "jp": "耳", "tolerances": [], "art": "👂" },
+        { "word": "eye", "jp": "目", "tolerances": [], "art": "👁️" },
+        { "word": "face", "jp": "顔", "tolerances": [], "art": "🙂" },
+        { "word": "head", "jp": "頭", "tolerances": [], "art": "🗣️" },
+        { "word": "mouth", "jp": "口", "tolerances": [], "art": "👄" },
+        { "word": "nose", "jp": "鼻", "tolerances": ["knows"], "art": "👃" },
+        { "word": "teeth", "jp": "歯（複数）", "tolerances": ["tooth"], "art": "🦷" },
+        { "word": "shoulder", "jp": "肩", "tolerances": [], "art": "💪" },
+        { "word": "hand", "jp": "手", "tolerances": [], "art": "✋" },
+        { "word": "knee", "jp": "ひざ", "tolerances": ["nee"], "art": "🦵" },
+        { "word": "leg", "jp": "脚", "tolerances": [], "art": "🦵" },
+        { "word": "toe", "jp": "足の指", "tolerances": ["tow"], "art": "🦶" }
+      ]
+    },
+    {
+      "id": "g5-v50",
+      "phonics": "Pg. 23・世界の国々",
+      "title": "Countries of the World",
+      "scene": "airport_runway",
+      "words": [
+        { "word": "the U.S.A", "jp": "アメリカ合衆国", "tolerances": ["usa", "u s a", "the usa", "america", "the united states"], "art": "🇺🇸" },
+        { "word": "Australia", "jp": "オーストラリア", "tolerances": [], "art": "🇦🇺" },
+        { "word": "Brazil", "jp": "ブラジル", "tolerances": [], "art": "🇧🇷" },
+        { "word": "Canada", "jp": "カナダ", "tolerances": [], "art": "🇨🇦" },
+        { "word": "China", "jp": "中国", "tolerances": [], "art": "🇨🇳" },
+        { "word": "Egypt", "jp": "エジプト", "tolerances": [], "art": "🇪🇬" },
+        { "word": "France", "jp": "フランス", "tolerances": [], "art": "🇫🇷" },
+        { "word": "Germany", "jp": "ドイツ", "tolerances": [], "art": "🇩🇪" },
+        { "word": "India", "jp": "インド", "tolerances": [], "art": "🇮🇳" },
+        { "word": "Italy", "jp": "イタリア", "tolerances": [], "art": "🇮🇹" },
+        { "word": "Japan", "jp": "日本", "tolerances": [], "art": "🇯🇵" },
+        { "word": "Kenya", "jp": "ケニア", "tolerances": [], "art": "🇰🇪" },
+        { "word": "Korea", "jp": "韓国", "tolerances": [], "art": "🇰🇷" },
+        { "word": "Malaysia", "jp": "マレーシア", "tolerances": [], "art": "🇲🇾" },
+        { "word": "Mexico", "jp": "メキシコ", "tolerances": [], "art": "🇲🇽" },
+        { "word": "the Netherlands", "jp": "オランダ", "tolerances": [], "art": "🇳🇱" },
+        { "word": "New Zealand", "jp": "ニュージーランド", "tolerances": [], "art": "🇳🇿" },
+        { "word": "Peru", "jp": "ペルー", "tolerances": [], "art": "🇵🇪" },
+        { "word": "Russia", "jp": "ロシア", "tolerances": [], "art": "🇷🇺" },
+        { "word": "Singapore", "jp": "シンガポール", "tolerances": [], "art": "🇸🇬" },
+        { "word": "Spain", "jp": "スペイン", "tolerances": [], "art": "🇪🇸" },
+        { "word": "Sweden", "jp": "スウェーデン", "tolerances": [], "art": "🇸🇪" },
+        { "word": "Finland", "jp": "フィンランド", "tolerances": [], "art": "🇫🇮" },
+        { "word": "Thailand", "jp": "タイ", "tolerances": [], "art": "🇹🇭" },
+        { "word": "the U.K", "jp": "イギリス", "tolerances": ["uk", "u k", "the uk", "england"], "art": "🇬🇧" },
+        { "word": "Turkey", "jp": "トルコ", "tolerances": [], "art": "🇹🇷" },
+        { "word": "Vietnam", "jp": "ベトナム", "tolerances": [], "art": "🇻🇳" }
+      ]
+    },
+    {
+      "id": "g5-v51",
+      "phonics": "Pg. 24/25・職業",
+      "title": "Jobs",
+      "scene": "city_skyline",
+      "words": [
+        { "word": "actor", "jp": "俳優", "tolerances": [], "art": "🎭" },
+        { "word": "bus driver", "jp": "バスの運転手", "tolerances": [], "art": "🚌" },
+        { "word": "dentist", "jp": "歯科医", "tolerances": [], "art": "🦷" },
+        { "word": "fire fighter", "jp": "消防士", "tolerances": [], "art": "🧑‍🚒" },
+        { "word": "nurse", "jp": "看護師", "tolerances": [], "art": "🩺" },
+        { "word": "scientist", "jp": "科学者", "tolerances": [], "art": "🔬" },
+        { "word": "zoo keeper", "jp": "動物園の飼育員", "tolerances": [], "art": "🦁" },
+        { "word": "artist", "jp": "芸術家、画家", "tolerances": [], "art": "🎨" },
+        { "word": "carpenter", "jp": "大工", "tolerances": [], "art": "🔨" },
+        { "word": "designer", "jp": "デザイナー", "tolerances": [], "art": "🎨" },
+        { "word": "flight attendant", "jp": "客室乗務員", "tolerances": [], "art": "✈️" },
+        { "word": "pastry chef", "jp": "パティシエ、菓子職人", "tolerances": [], "art": "🧁" },
+        { "word": "singer", "jp": "歌手", "tolerances": [], "art": "🎤" },
+        { "word": "astronaut", "jp": "宇宙飛行士", "tolerances": [], "art": "🧑‍🚀" },
+        { "word": "comedian", "jp": "コメディアン、お笑い芸人", "tolerances": [], "art": "🤣" },
+        { "word": "doctor", "jp": "医者", "tolerances": [], "art": "👩‍⚕️" },
+        { "word": "florist", "jp": "花屋（の店員）", "tolerances": [], "art": "💐" },
+        { "word": "pilot", "jp": "パイロット、操縦士", "tolerances": [], "art": "🧑‍✈️" },
+        { "word": "soccer player", "jp": "サッカー選手", "tolerances": [], "art": "⚽" },
+        { "word": "baker", "jp": "パン職人", "tolerances": [], "art": "🥖" },
+        { "word": "comic creator", "jp": "漫画家", "tolerances": [], "art": "✍️" },
+        { "word": "farmer", "jp": "農家", "tolerances": [], "art": "🧑‍🌾" },
+        { "word": "game creator", "jp": "ゲームクリエイター", "tolerances": [], "art": "🎮" },
+        { "word": "police officer", "jp": "警察官", "tolerances": [], "art": "👮" },
+        { "word": "teacher", "jp": "先生、教師", "tolerances": [], "art": "🧑‍🏫" },
+        { "word": "baseball player", "jp": "野球選手", "tolerances": [], "art": "⚾" },
+        { "word": "cook", "jp": "料理人、コック", "tolerances": [], "art": "👨‍🍳" },
+        { "word": "figure skater", "jp": "フィギュアスケート選手", "tolerances": [], "art": "⛸️" },
+        { "word": "musician", "jp": "音楽家", "tolerances": [], "art": "🎼" },
+        { "word": "programmer", "jp": "プログラマー", "tolerances": [], "art": "👨‍💻" },
+        { "word": "vet", "jp": "獣医", "tolerances": [], "art": "🐶" }
+      ]
+    },
+    {
+      "id": "g5-v52",
+      "phonics": "Pg. 24/25・家族・人",
+      "title": "Family and People",
+      "scene": "hillside_town",
+      "words": [
+        { "word": "brother", "jp": "兄、弟", "tolerances": [], "art": "👦" },
+        { "word": "grandmother", "jp": "祖母", "tolerances": [], "art": "👵" },
+        { "word": "I", "jp": "私（は）", "tolerances": ["eye", "aye"], "art": "🙋" },
+        { "word": "father", "jp": "父", "tolerances": [], "art": "👨" },
+        { "word": "me", "jp": "私（を・に）", "tolerances": [], "art": "👈" },
+        { "word": "friend", "jp": "友だち", "tolerances": [], "art": "🧑‍🤝‍🧑" },
+        { "word": "mother", "jp": "母", "tolerances": [], "art": "👩" },
+        { "word": "grandfather", "jp": "祖父", "tolerances": [], "art": "👴" },
+        { "word": "sister", "jp": "姉、妹", "tolerances": [], "art": "👧" }
+      ]
+    },
+    {
+      "id": "g5-v53",
+      "phonics": "Pg. 24/25・性格など",
+      "title": "Personality",
+      "scene": "panda_bamboo_park",
+      "words": [
+        { "word": "active", "jp": "活動的な、活発な", "tolerances": [], "art": "🏃" },
+        { "word": "funny", "jp": "おもしろい、おかしい", "tolerances": [], "art": "🤣" },
+        { "word": "cute", "jp": "かわいい", "tolerances": [], "art": "🥰" },
+        { "word": "kind", "jp": "親切な、やさしい", "tolerances": [], "art": "🤗" },
+        { "word": "brave", "jp": "勇敢な", "tolerances": [], "art": "🦸" },
+        { "word": "gentle", "jp": "やさしい、穏やかな", "tolerances": [], "art": "🕊️" },
+        { "word": "friendly", "jp": "親しみやすい、友好的な", "tolerances": [], "art": "😊" },
+        { "word": "strong", "jp": "強い", "tolerances": [], "art": "💪" }
+      ]
+    },
+    {
+      "id": "g5-v54",
+      "phonics": "Pg. 26/27・建物など",
+      "title": "Places in Town",
+      "scene": "hillside_town",
+      "words": [
+        { "word": "Amusement Park", "jp": "遊園地", "tolerances": [], "art": "🎡" },
+        { "word": "Aquarium", "jp": "水族館", "tolerances": [], "art": "🐠" },
+        { "word": "Castle", "jp": "城", "tolerances": [], "art": "🏯" },
+        { "word": "Church", "jp": "教会", "tolerances": [], "art": "⛪" },
+        { "word": "Elementary School", "jp": "小学校", "tolerances": [], "art": "🏫" },
+        { "word": "Fire Station", "jp": "消防署", "tolerances": [], "art": "🚒" },
+        { "word": "Hospital", "jp": "病院", "tolerances": [], "art": "🏥" },
+        { "word": "House", "jp": "家", "tolerances": [], "art": "🏠" },
+        { "word": "Library", "jp": "図書館", "tolerances": [], "art": "📚" },
+        { "word": "Museum", "jp": "博物館、美術館", "tolerances": [], "art": "🏛️" },
+        { "word": "Gym", "jp": "体育館、ジム", "tolerances": ["jim"], "art": "🏋️" },
+        { "word": "Music Hall", "jp": "音楽ホール", "tolerances": [], "art": "🎼" },
+        { "word": "Public Hall", "jp": "公民館、公会堂", "tolerances": [], "art": "🏛️" },
+        { "word": "Swimming Pool", "jp": "プール", "tolerances": [], "art": "🏊" },
+        { "word": "Theater", "jp": "劇場、映画館", "tolerances": [], "art": "🎬" },
+        { "word": "Rice field", "jp": "田んぼ", "tolerances": [], "art": "🌾" },
+        { "word": "Bridge", "jp": "橋", "tolerances": [], "art": "🌉" },
+        { "word": "Bus stop", "jp": "バス停", "tolerances": [], "art": "🚏" },
+        { "word": "farm", "jp": "農場、牧場", "tolerances": [], "art": "🚜" },
+        { "word": "park", "jp": "公園", "tolerances": [], "art": "🏞️" },
+        { "word": "police station", "jp": "警察署、交番", "tolerances": [], "art": "🚓" },
+        { "word": "post office", "jp": "郵便局", "tolerances": [], "art": "📮" },
+        { "word": "restaurant", "jp": "レストラン", "tolerances": [], "art": "🍴" },
+        { "word": "roller coaster", "jp": "ジェットコースター", "tolerances": [], "art": "🎢" },
+        { "word": "stadium", "jp": "スタジアム、競技場", "tolerances": [], "art": "🏟️" },
+        { "word": "station", "jp": "駅", "tolerances": [], "art": "🚉" },
+        { "word": "street", "jp": "通り、道", "tolerances": [], "art": "🛣️" },
+        { "word": "town", "jp": "町", "tolerances": [], "art": "🏘️" },
+        { "word": "zoo", "jp": "動物園", "tolerances": [], "art": "🦁" },
+        { "word": "garden", "jp": "庭、庭園", "tolerances": [], "art": "🌷" },
+        { "word": "bookstore", "jp": "本屋、書店", "tolerances": [], "art": "📖" },
+        { "word": "convenience store", "jp": "コンビニエンスストア", "tolerances": [], "art": "🏪" },
+        { "word": "department store", "jp": "デパート、百貨店", "tolerances": [], "art": "🏬" },
+        { "word": "flower shop", "jp": "花屋", "tolerances": [], "art": "💐" },
+        { "word": "gas station", "jp": "ガソリンスタンド", "tolerances": [], "art": "⛽" },
+        { "word": "hamburger shop", "jp": "ハンバーガーショップ", "tolerances": [], "art": "🍔" },
+        { "word": "shopping mall", "jp": "ショッピングモール", "tolerances": [], "art": "🛍️" },
+        { "word": "super market", "jp": "スーパーマーケット", "tolerances": [], "art": "🛒" },
+        { "word": "shrine", "jp": "神社", "tolerances": [], "art": "⛩️" },
+        { "word": "temple", "jp": "寺", "tolerances": [], "art": "🙏" }
+      ]
+    },
+    {
+      "id": "g5-v55",
+      "phonics": "Pg. 26/27・自然など",
+      "title": "Nature",
+      "scene": "mountain_trail",
+      "words": [
+        { "word": "air", "jp": "空気、空", "tolerances": ["heir"], "art": "🌬️" },
+        { "word": "moon", "jp": "月", "tolerances": [], "art": "🌙" },
+        { "word": "rainbow", "jp": "虹", "tolerances": [], "art": "🌈" },
+        { "word": "sky", "jp": "空", "tolerances": [], "art": "🌤️" },
+        { "word": "star", "jp": "星", "tolerances": [], "art": "⭐" },
+        { "word": "sun", "jp": "太陽", "tolerances": ["son"], "art": "☀️" },
+        { "word": "beach", "jp": "砂浜、ビーチ", "tolerances": ["beech"], "art": "🏖️" },
+        { "word": "hot spring", "jp": "温泉", "tolerances": [], "art": "♨️" },
+        { "word": "island", "jp": "島", "tolerances": [], "art": "🏝️" },
+        { "word": "lake", "jp": "湖", "tolerances": [], "art": "🏞️" },
+        { "word": "mountain", "jp": "山", "tolerances": [], "art": "⛰️" },
+        { "word": "pond", "jp": "池", "tolerances": [], "art": "🦆" },
+        { "word": "river", "jp": "川", "tolerances": [], "art": "🛶" },
+        { "word": "sea", "jp": "海", "tolerances": ["see"], "art": "🌊" },
+        { "word": "flower", "jp": "花", "tolerances": ["flour"], "art": "🌸" },
+        { "word": "tree", "jp": "木", "tolerances": [], "art": "🌳" }
+      ]
+    },
+    {
+      "id": "g5-v56",
+      "phonics": "Pg. 28・位置",
+      "title": "Position",
+      "scene": "river_bridge",
+      "words": [
+        { "word": "by", "jp": "〜のそばに", "tolerances": ["buy", "bye"], "art": "↔️" },
+        { "word": "in", "jp": "〜の中に", "tolerances": ["inn"], "art": "📥" },
+        { "word": "on", "jp": "〜の上に", "tolerances": [], "art": "🔛" },
+        { "word": "under", "jp": "〜の下に", "tolerances": [], "art": "⬇️" }
+      ]
+    },
+    {
+      "id": "g5-v57",
+      "phonics": "Pg. 28・道案内",
+      "title": "Directions",
+      "scene": "tokyo_station",
+      "words": [
+        { "word": "left", "jp": "左", "tolerances": [], "art": "⬅️" },
+        { "word": "straight", "jp": "まっすぐに", "tolerances": [], "art": "⬆️" },
+        { "word": "right", "jp": "右", "tolerances": ["write", "rite"], "art": "➡️" },
+        { "word": "block", "jp": "区画、ブロック", "tolerances": [], "art": "🧱" },
+        { "word": "corner", "jp": "角", "tolerances": [], "art": "↩️" }
+      ]
+    },
+    {
+      "id": "g5-v58",
+      "phonics": "Pg. 28・遊び",
+      "title": "Fun and Hobbies",
+      "scene": "ferris_wheel_park",
+      "words": [
+        { "word": "camping", "jp": "キャンプ", "tolerances": [], "art": "⛺" },
+        { "word": "cards", "jp": "トランプ、カードゲーム", "tolerances": ["card"], "art": "🃏" },
+        { "word": "climbing", "jp": "登山、クライミング", "tolerances": [], "art": "🧗" },
+        { "word": "comic", "jp": "漫画", "tolerances": [], "art": "📚" },
+        { "word": "cycling", "jp": "サイクリング", "tolerances": [], "art": "🚴" },
+        { "word": "diving", "jp": "ダイビング", "tolerances": [], "art": "🤿" },
+        { "word": "event", "jp": "行事、イベント", "tolerances": [], "art": "🎪" },
+        { "word": "festival", "jp": "祭り、フェスティバル", "tolerances": [], "art": "🏮" },
+        { "word": "fireworks", "jp": "花火", "tolerances": ["firework"], "art": "🎆" },
+        { "word": "fishing", "jp": "釣り", "tolerances": [], "art": "🎣" },
+        { "word": "hiking", "jp": "ハイキング", "tolerances": [], "art": "🥾" },
+        { "word": "jogging", "jp": "ジョギング", "tolerances": [], "art": "🏃" },
+        { "word": "jump rope", "jp": "なわとび", "tolerances": [], "art": "🤸" },
+        { "word": "movie", "jp": "映画", "tolerances": [], "art": "🎬" },
+        { "word": "shopping", "jp": "買い物", "tolerances": [], "art": "🛍️" },
+        { "word": "tag", "jp": "鬼ごっこ", "tolerances": [], "art": "🏃" },
+        { "word": "unicycle", "jp": "一輪車", "tolerances": [], "art": "🎪" },
+        { "word": "video game", "jp": "テレビゲーム", "tolerances": [], "art": "🎮" }
+      ]
+    },
+    {
+      "id": "g5-v59",
+      "phonics": "Pg. 29・状態など",
+      "title": "Describing Words",
+      "scene": "cloud_kingdom",
+      "words": [
+        { "word": "Big", "jp": "大きい", "tolerances": [], "art": "🐘" },
+        { "word": "small", "jp": "小さい", "tolerances": [], "art": "🐜" },
+        { "word": "high", "jp": "高い", "tolerances": ["hi"], "art": "🏔️" },
+        { "word": "low", "jp": "低い", "tolerances": [], "art": "⬇️" },
+        { "word": "new", "jp": "新しい", "tolerances": ["knew", "gnu"], "art": "🆕" },
+        { "word": "old", "jp": "古い、年をとった", "tolerances": [], "art": "👴" },
+        { "word": "tall", "jp": "（背が）高い", "tolerances": [], "art": "🦒" },
+        { "word": "same", "jp": "同じ", "tolerances": [], "art": "🟰" },
+        { "word": "different", "jp": "異なる、ちがう", "tolerances": [], "art": "↔️" },
+        { "word": "long", "jp": "長い", "tolerances": [], "art": "📏" },
+        { "word": "short", "jp": "短い、（背が）低い", "tolerances": [], "art": "🔽" },
+        { "word": "fast", "jp": "速い", "tolerances": [], "art": "⚡" },
+        { "word": "slow", "jp": "遅い", "tolerances": [], "art": "🐢" },
+        { "word": "amazing", "jp": "驚くべき、すごい", "tolerances": [], "art": "🤩" },
+        { "word": "beautiful", "jp": "美しい", "tolerances": [], "art": "🌺" }
+      ]
+    },
+    {
+      "id": "g5-v60",
+      "phonics": "Pg. 29・様子など",
+      "title": "More Describing Words",
+      "scene": "starlight_garden",
+      "words": [
+        { "word": "cool", "jp": "かっこいい、涼しい", "tolerances": [], "art": "😎" },
+        { "word": "exciting", "jp": "わくわくする、興奮させる", "tolerances": [], "art": "🎢" },
+        { "word": "famous", "jp": "有名な", "tolerances": [], "art": "⭐" },
+        { "word": "fantastic", "jp": "すばらしい", "tolerances": [], "art": "🎉" },
+        { "word": "favorite", "jp": "お気に入りの", "tolerances": [], "art": "💖" },
+        { "word": "fun", "jp": "楽しい", "tolerances": [], "art": "🎉" },
+        { "word": "good", "jp": "よい", "tolerances": [], "art": "👍" },
+        { "word": "great", "jp": "すばらしい、すごい", "tolerances": ["grate"], "art": "🙌" },
+        { "word": "interesting", "jp": "おもしろい、興味深い", "tolerances": [], "art": "🤔" },
+        { "word": "nice", "jp": "すてきな、よい", "tolerances": [], "art": "😊" },
+        { "word": "shiny", "jp": "輝いている、ピカピカの", "tolerances": [], "art": "✨" },
+        { "word": "wonderful", "jp": "すばらしい", "tolerances": [], "art": "🌈" }
       ]
     }
   ],
@@ -2928,6 +4049,78 @@
         { "speaker": "Sora", "text": "Why did you choose that field?" },
         { "speaker": "Mei", "text": "I want to help protect our oceans and forests." }
       ]
+    },
+    {
+      "id": "g9-reading-2-part-1",
+      "type": "dialogue",
+      "phonics": "Reading 2 - Part 1",
+      "title": "Malala's Voice",
+      "scene": "city_skyline",
+      "sentences": [
+        { "speaker": "1", "text": "“One child, one teacher, one book, and one pen can change the world.”" },
+        { "speaker": "1", "text": "“Education is the only solution.”" },
+        { "speaker": "1", "text": "“Education first.”" },
+        { "speaker": "1", "text": "On July 12, 2013, [Malala] [Yousafzai], a [Pakistani] schoolgirl, spoke at the United Nations for the rights of children’s education in the world." },
+        { "speaker": "1", "text": "All the people listening to her speech were deeply moved by her words." },
+        { "speaker": "1", "text": "The [U.N.] called the day [Malala] [Day]." },
+        { "speaker": "1", "text": "It was her 16th birthday." },
+        { "speaker": "2", "text": "About nine months before her speech, [Malala] was shot by a gunman." },
+        { "speaker": "2", "text": "Why was she attacked?" }
+      ]
+    },
+    {
+      "id": "g9-reading-2-part-2",
+      "type": "dialogue",
+      "phonics": "Reading 2 - Part 2",
+      "title": "Malala's Voice",
+      "scene": "misty_hills",
+      "sentences": [
+        { "speaker": "3", "text": "[Malala] was born in the [Swat] Valley of northern Pakistan." },
+        { "speaker": "3", "text": "It was a very beautiful place." },
+        { "speaker": "3", "text": "One day a [Taliban] group came to her town." },
+        { "speaker": "3", "text": "After that, her life changed very much." },
+        { "speaker": "3", "text": "People had no freedom." },
+        { "speaker": "3", "text": "Girls could not go to school freely." },
+        { "speaker": "3", "text": "“When we went to school, we had to hide our books under our shawls,” said [Malala]." },
+        { "speaker": "4", "text": "[Malala] wrote about the miserable life there in her blog." },
+        { "speaker": "4", "text": "That made the [Taliban] very angry." },
+        { "speaker": "4", "text": "Later, on October 9, 2012, a gunman shot her on a school bus." }
+      ]
+    },
+    {
+      "id": "g9-reading-2-part-3",
+      "type": "dialogue",
+      "phonics": "Reading 2 - Part 3",
+      "title": "Malala's Voice",
+      "scene": "museum_gallery",
+      "sentences": [
+        { "speaker": "5", "text": "The attack on [Malala] became big news throughout the world." },
+        { "speaker": "5", "text": "Immediately she was taken to a hospital in the [U.K.]" },
+        { "speaker": "5", "text": "She soon recovered miraculously." },
+        { "speaker": "5", "text": "After that, her voice was stronger than ever." },
+        { "speaker": "5", "text": "“We raised our voices for the rights of education.”" },
+        { "speaker": "5", "text": "“When the whole world is silent, then even one voice becomes powerful,” said [Malala]." },
+        { "speaker": "6", "text": "In 2014, the [Nobel] Peace Prize was awarded to [Malala]." },
+        { "speaker": "6", "text": "She became the youngest person in history to receive the prize." }
+      ]
+    },
+    {
+      "id": "g9-reading-2-part-4",
+      "type": "dialogue",
+      "phonics": "Reading 2 - Part 4",
+      "title": "Malala's Voice",
+      "scene": "new_year_sunrise",
+      "sentences": [
+        { "speaker": "7", "text": "In her speech, [Malala] said, “A war can never be ended by a war.”" },
+        { "speaker": "7", "text": "“Instead of sending guns, send pens.”" },
+        { "speaker": "7", "text": "“Instead of sending tanks, send books.”" },
+        { "speaker": "7", "text": "“Instead of sending soldiers, send teachers.”" },
+        { "speaker": "8", "text": "[Malala] continued to speak out: “Let us dream today.”" },
+        { "speaker": "8", "text": "“A dream of a bright future.”" },
+        { "speaker": "8", "text": "“There every girl and every boy are going to school.”" },
+        { "speaker": "8", "text": "“We are going to be the future and let us make our future now,”" },
+        { "speaker": "8", "text": "“and let us make today’s dreams tomorrow’s reality.”" }
+      ]
     }
   ]
 }
@@ -2945,7 +4138,6 @@
     const ALL_GRADES = [3, 4, 5, 6, 7, 8, 9];
     const TEACHER_PIN_CODE = "1990";
     let CLEAN_HTML_SNAPSHOT = "";
-    let ACTIVE_SPLASH_BLOB_URL = null;
 
     const SCHOOL_TIERS = {
       lower_elem: {
@@ -3087,6 +4279,9 @@
         congratsSubDialogue: (n) => `Amazing job! You pronounced all ${n} sentences!`,
         congratsReview: "Review This Page",
         congratsMain: "Go Back to Main Page",
+        congratsRecapTitle: "Took more than one try:",
+        congratsRecapTries: (n) => `${n} tries`,
+        congratsRetry: (n) => `Practice ${n} missed again`,
 
         pinTitle: "Teacher Studio Access",
         pinSubtitle: "Enter the 4-digit Teacher PIN to manage CSVs and lessons",
@@ -3215,6 +4410,9 @@
         congratsSubDialogue: (n) => `Great work! You read all ${n} lines!`,
         congratsReview: "Check This Page",
         congratsMain: "Back to Home",
+        congratsRecapTitle: "Words to practice:",
+        congratsRecapTries: (n) => `${n} tries`,
+        congratsRetry: (n) => `Practice ${n} missed again`,
 
         pinTitle: "Teacher Access",
         pinSubtitle: "Enter the 4-digit PIN to edit lessons",
@@ -3343,6 +4541,9 @@
         congratsSubDialogue: (n) => `すごい！全 ${n} 文の音読をクリアしました！`,
         congratsReview: "このページを見直す",
         congratsMain: "メイン画面にもどる",
+        congratsRecapTitle: "2回以上かかったもの：",
+        congratsRecapTries: (n) => `${n}回`,
+        congratsRetry: (n) => `まちがえた ${n} 個をもう一度`,
 
         pinTitle: "先生用スタジオ認証",
         pinSubtitle: "CSVやレッスンを編集するには4桁のPINを入力してください",
@@ -3411,51 +4612,6 @@
       return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
     }
 
-    function prepareEmbedSplashScreen() {
-      const splashEl = document.getElementById("embed-splash-screen");
-      const launchLink = document.getElementById("btn-splash-launch");
-      const inlinePreviewBtn = document.getElementById("btn-splash-inline-preview");
-      if (!splashEl || !launchLink) return;
-
-      if (!isRunningInsideIframe()) {
-        splashEl.classList.add("hidden-splash");
-        return;
-      }
-
-      splashEl.classList.remove("hidden-splash");
-
-      const refreshLaunchHref = () => {
-        try {
-          const htmlStr = buildStandaloneHtmlString();
-          if (ACTIVE_SPLASH_BLOB_URL) {
-            URL.revokeObjectURL(ACTIVE_SPLASH_BLOB_URL);
-          }
-          const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
-          ACTIVE_SPLASH_BLOB_URL = URL.createObjectURL(blob);
-          launchLink.setAttribute("href", ACTIVE_SPLASH_BLOB_URL);
-        } catch (err) {
-          try {
-            const htmlStr = buildStandaloneHtmlString();
-            launchLink.setAttribute("href", "data:text/html;charset=utf-8," + encodeURIComponent(htmlStr));
-          } catch (fallbackErr) {
-            launchLink.setAttribute("href", window.location.href);
-          }
-        }
-      };
-
-      refreshLaunchHref();
-
-      launchLink.addEventListener("pointerdown", refreshLaunchHref);
-      launchLink.addEventListener("click", () => {
-        playTapSound();
-      });
-
-      inlinePreviewBtn?.addEventListener("click", () => {
-        playTapSound();
-        splashEl.classList.add("hidden-splash");
-      });
-    }
-
     /**
      * =========================================================================
      * 3. APPLICATION STATE & LANGUAGE APPLICATION ENGINE
@@ -3483,6 +4639,7 @@
       micTimerId: null,
       micCountdownInterval: null,
       micSecondsLeft: 0,
+      tryCounts: {},
       micDurationSeconds: 10,
       dialogueTranscript: "",
       dialogueSilenceTimerId: null,
@@ -3760,6 +4917,29 @@
      * 5. AMBIENT CLASSROOM PARTICLES (SAKURA PETALS & TWILIGHT FIREFLIES)
      * =========================================================================
      */
+    // The loop runs only while a non-board page is showing and the tab is visible.
+    let ambientParticlesFrame = null;
+    let ambientParticlesStep = null;
+    function ambientShouldRun() {
+      return state.currentPage !== 2 && !document.hidden;
+    }
+    function startAmbientParticles() {
+      if (ambientParticlesFrame || !ambientParticlesStep || !ambientShouldRun()) return;
+      ambientParticlesFrame = requestAnimationFrame(ambientParticlesStep);
+    }
+    function stopAmbientParticles() {
+      if (ambientParticlesFrame) {
+        cancelAnimationFrame(ambientParticlesFrame);
+        ambientParticlesFrame = null;
+      }
+      const c = document.getElementById("ambient-particles-canvas");
+      if (c) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (ambientShouldRun()) startAmbientParticles();
+      else stopAmbientParticles();
+    });
+
     function initAmbientParticles() {
       const canvas = document.getElementById("ambient-particles-canvas");
       if (!canvas) return;
@@ -3782,6 +4962,11 @@
       }));
 
       function animateParticles() {
+        ambientParticlesFrame = null;
+        if (!ambientShouldRun()) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         particles.forEach((p) => {
@@ -3811,10 +4996,11 @@
           }
         });
 
-        requestAnimationFrame(animateParticles);
+        ambientParticlesFrame = requestAnimationFrame(animateParticles);
       }
 
-      animateParticles();
+      ambientParticlesStep = animateParticles;
+      startAmbientParticles();
     }
 
     /**
@@ -4688,9 +5874,10 @@
       if (!("speechSynthesis" in window)) return;
       try {
         if (state.activeWordIndex !== null) {
+          const prevIdx = state.activeWordIndex;
           state.activeWordIndex = null;
           stopListening();
-          renderBlackboardWorkspace();
+          refreshBoardItems([prevIdx]);
         }
 
         window.speechSynthesis.cancel();
@@ -4767,6 +5954,7 @@
             evaluateSpokenTranscript(state.wordCandidates.slice());
             return;
           }
+          const prevIdx = state.activeWordIndex;
           state.activeWordIndex = null;
           stopListening();
 
@@ -4783,7 +5971,7 @@
               ? L.micTimedOutDialogue(totalSeconds)
               : L.micTimedOutWord(totalSeconds);
           }
-          renderBlackboardWorkspace();
+          refreshBoardItems([prevIdx]);
         }
       }, durationMs);
     }
@@ -5244,6 +6432,7 @@
       }
       state.currentPage = 0;
       state.currentAssignment = null;
+      startAmbientParticles();
     }
 
     function renderGradePills() {
@@ -5283,9 +6472,39 @@
       });
     }
 
+    // Thumbnails are drawn once, the first time their card scrolls into view.
+    let thumbObserver = null;
+    function observeThumbnail(canvas, assignment) {
+      if (!canvas) return;
+      if (!("IntersectionObserver" in window)) {
+        drawSceneThumbnail(canvas, assignment.scene, assignment.phonics);
+        return;
+      }
+      if (!thumbObserver) {
+        thumbObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const cv = entry.target;
+              thumbObserver.unobserve(cv);
+              const a = cv._assignment;
+              if (a && !cv._drawn) {
+                cv._drawn = true;
+                drawSceneThumbnail(cv, a.scene, a.phonics);
+              }
+            });
+          },
+          { rootMargin: "200px 0px" }
+        );
+      }
+      canvas._assignment = assignment;
+      thumbObserver.observe(canvas);
+    }
+
     function renderAssignmentGrid() {
       const grid = document.getElementById("assignment-grid");
       if (!grid) return;
+      if (thumbObserver) thumbObserver.disconnect();
       grid.innerHTML = "";
       const L = t();
 
@@ -5331,7 +6550,7 @@
             }
           </div>
           <div class="p-3 sm:p-4 text-center flex flex-col justify-center">
-            <div class="font-display ${phonicsSizeClass} font-bold tracking-tight leading-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-full px-1"
+            <div class="keep-font font-display ${phonicsSizeClass} font-bold tracking-tight leading-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-full px-1"
                  style="color: var(--accent-primary);"
                  title="${escapeHtmlAttr(assignment.phonics)}">
               ${escapeHtmlAttr(assignment.phonics)}
@@ -5343,7 +6562,7 @@
         `;
 
         const canvas = card.querySelector("canvas");
-        drawSceneThumbnail(canvas, assignment.scene, assignment.phonics);
+        observeThumbnail(canvas, assignment);
 
         card.addEventListener("click", () => {
           playTapSound();
@@ -5408,6 +6627,8 @@
       const L = t();
       state.currentAssignment = assignment;
       state.currentPage = 2;
+      stopAmbientParticles();
+      state.tryCounts = {};
       state.completedWords = new Set();
       state.attemptedWords = new Set();
       state.sentenceFeedback = {};
@@ -5475,6 +6696,7 @@
 
       state.currentPage = 1;
       state.currentAssignment = null;
+      startAmbientParticles();
       renderAssignmentGrid();
     }
 
@@ -5505,6 +6727,22 @@
         .replace(/[^a-z0-9'\s-]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
+    }
+
+    // "12th" and "twelfth" both become "twelve" so dates and ordinals match however the
+    // recognizer writes them. Target and spoken words go through the same function.
+    const ORDINAL_WORD_TO_CARDINAL = {
+      first: "one", second: "two", third: "three", fourth: "four", fifth: "five",
+      sixth: "six", seventh: "seven", eighth: "eight", ninth: "nine", tenth: "ten",
+      eleventh: "eleven", twelfth: "twelve", thirteenth: "thirteen", fourteenth: "fourteen",
+      fifteenth: "fifteen", sixteenth: "sixteen", seventeenth: "seventeen",
+      eighteenth: "eighteen", nineteenth: "nineteen", twentieth: "twenty"
+    };
+
+    function canonicalNumberToken(tok) {
+      const digits = tok.replace(/^(\d+)(?:st|nd|rd|th)$/, "$1");
+      const asWord = numeralToWord(digits);
+      return ORDINAL_WORD_TO_CARDINAL[asWord] || asWord;
     }
 
     function normalizeDialogueToken(token) {
@@ -5639,7 +6877,7 @@
 
     function alignDialogueSentence(sentenceText, spokenTranscript) {
       const parsedTokens = parseDialogueTokens(sentenceText);
-      const targetNorms = parsedTokens.map((tok) => numeralToWord(tok.norm));
+      const targetNorms = parsedTokens.map((tok) => canonicalNumberToken(tok.norm));
       const skippedFlags = parsedTokens.map((tok) => tok.isBracketed);
 
       const cleanedSpoken = normalizePhrase(spokenTranscript);
@@ -5648,7 +6886,7 @@
             .split(/\s+/)
             .map(normalizeDialogueToken)
             .filter(Boolean)
-            .map(numeralToWord)
+            .map(canonicalNumberToken)
         : [];
 
       const n = targetNorms.length;
@@ -5796,6 +7034,29 @@
       return NUMERAL_WORDS[tok] || tok;
     }
 
+    // Single-word matching also understands "21", "100", "1st" and "31st" spoken as words.
+    const SPOKEN_NUMBER_PHRASES = (() => {
+      const ones = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+        "eighteen", "nineteen"];
+      const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+      const ordOnes = ["zeroth", "first", "second", "third", "fourth", "fifth", "sixth", "seventh",
+        "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth",
+        "sixteenth", "seventeenth", "eighteenth", "nineteenth"];
+      const ordTens = ["", "", "twentieth", "thirtieth"];
+      const map = {};
+      for (let n = 0; n <= 100; n++) {
+        if (n < 20) map[String(n)] = ones[n];
+        else if (n === 100) map[String(n)] = "one hundred";
+        else map[String(n)] = tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+      }
+      for (let n = 1; n <= 31; n++) {
+        const suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+        map[n + suffix] = n < 20 ? ordOnes[n] : n % 10 ? tens[Math.floor(n / 10)] + " " + ordOnes[n % 10] : ordTens[n / 10];
+      }
+      return map;
+    })();
+
     function clearDialogueSilenceTimer() {
       if (state.dialogueSilenceTimerId) {
         clearTimeout(state.dialogueSilenceTimerId);
@@ -5848,6 +7109,7 @@
     function failListening(indicatorText, hintText, isError) {
       const matchIndicator = document.getElementById("speech-match-indicator");
       const micBox = document.getElementById("micOutputBox");
+      const prevIdx = state.activeWordIndex;
       state.activeWordIndex = null;
       stopListening();
       if (matchIndicator) {
@@ -5860,7 +7122,7 @@
         micBox.classList.add("empty", "italic");
         micBox.textContent = hintText;
       }
-      renderBlackboardWorkspace();
+      refreshBoardItems([prevIdx]);
     }
 
     function initSpeechRecognition() {
@@ -6009,7 +7271,7 @@
           matchIndicator.className = "text-xs font-bold text-amber-300 flex-shrink-0";
         }
         if (targetPill) targetPill.textContent = L.pillTapSentence;
-        renderBlackboardWorkspace();
+        refreshBoardItems([idx]);
         return;
       }
 
@@ -6029,6 +7291,7 @@
         }
       } else {
         state.attemptedWords.add(idx);
+        state.tryCounts[idx] = (state.tryCounts[idx] || 0) + 1;
         playRetryGentleTone();
         const notes = [];
         if (analysis.hasExtra) notes.push(L.noteExtraWord);
@@ -6044,29 +7307,9 @@
         }
       }
 
-      renderBlackboardWorkspace();
+      refreshBoardItems([idx]);
 
-      const totalSentences = sentences.length;
-      if (state.completedWords.size === totalSentences && !state.hasCelebrated) {
-        state.hasCelebrated = true;
-        state.completedAssignments.add(state.currentAssignment.id);
-
-        const congratsOverlay = document.getElementById("congrats-overlay");
-        const congratsHanamaru = document.getElementById("congrats-hanamaru-container");
-        const congratsSubtext = document.getElementById("congrats-subtext");
-
-        if (congratsHanamaru) congratsHanamaru.innerHTML = createHanamaruSVG();
-        if (congratsSubtext) {
-          congratsSubtext.textContent = L.congratsSubDialogue(totalSentences);
-        }
-        if (congratsOverlay) {
-          setTimeout(() => {
-            congratsOverlay.classList.remove("hidden");
-            playCelebrationFanfare();
-            startCongratsStreamers();
-          }, 450);
-        }
-      }
+      celebrateIfComplete();
     }
 
     function evaluateSpokenTranscript(candidates) {
@@ -6079,7 +7322,12 @@
       // Accepted forms: the target, the teacher's tolerances, and known sound-alikes.
       // Digits from the recognizer ("3") are turned into words before comparing.
       const wordify = (phrase) =>
-        normalizePhrase(phrase).split(" ").filter(Boolean).map(numeralToWord).join(" ");
+        normalizePhrase(phrase)
+          .replace(/-/g, " ")
+          .split(" ")
+          .filter(Boolean)
+          .map((tok) => SPOKEN_NUMBER_PHRASES[tok] || numeralToWord(tok))
+          .join(" ");
       const targetWord = wordify(item.word);
       const acceptedForms = new Set([targetWord]);
       (item.tolerances || []).forEach((tol) => acceptedForms.add(wordify(tol)));
@@ -6113,6 +7361,7 @@
         }
       } else {
         state.attemptedWords.add(idx);
+        state.tryCounts[idx] = (state.tryCounts[idx] || 0) + 1;
         playRetryGentleTone();
         if (matchIndicator) {
           matchIndicator.textContent = L.matchAlmost;
@@ -6123,29 +7372,93 @@
         }
       }
 
-      renderBlackboardWorkspace();
+      refreshBoardItems([idx]);
 
-      const totalWords = state.currentAssignment.words.length;
-      if (state.completedWords.size === totalWords && !state.hasCelebrated) {
-        state.hasCelebrated = true;
-        state.completedAssignments.add(state.currentAssignment.id);
+      celebrateIfComplete();
+    }
 
-        const congratsOverlay = document.getElementById("congrats-overlay");
-        const congratsHanamaru = document.getElementById("congrats-hanamaru-container");
-        const congratsSubtext = document.getElementById("congrats-subtext");
+    // One place for finishing a lesson. Builds the recap from this session's tries only
+    // (kept in memory, never saved).
+    function celebrateIfComplete() {
+      const assignment = state.currentAssignment;
+      if (!assignment) return;
+      const items = getAssignmentItems(assignment);
+      const total = items.length;
+      if (total === 0 || state.completedWords.size !== total || state.hasCelebrated) return;
+      state.hasCelebrated = true;
+      state.completedAssignments.add(assignment.id);
 
-        if (congratsHanamaru) congratsHanamaru.innerHTML = createHanamaruSVG();
-        if (congratsSubtext) {
-          congratsSubtext.textContent = L.congratsSubWords(totalWords);
-        }
-        if (congratsOverlay) {
-          setTimeout(() => {
-            congratsOverlay.classList.remove("hidden");
-            playCelebrationFanfare();
-            startCongratsStreamers();
-          }, 450);
+      const L = t();
+      const isDialogue = isDialogueAssignment(assignment);
+      const congratsOverlay = document.getElementById("congrats-overlay");
+      const hanamaru = document.getElementById("congrats-hanamaru-container");
+      const subtext = document.getElementById("congrats-subtext");
+      if (hanamaru) hanamaru.innerHTML = createHanamaruSVG();
+      if (subtext) subtext.textContent = isDialogue ? L.congratsSubDialogue(total) : L.congratsSubWords(total);
+
+      const missed = Object.keys(state.tryCounts)
+        .map(Number)
+        .filter((i) => state.tryCounts[i] >= 1 && items[i])
+        .sort((a, b) => a - b);
+      const recap = document.getElementById("congrats-recap");
+      const recapList = document.getElementById("congrats-recap-list");
+      const recapTitle = document.getElementById("congrats-recap-title");
+      const retryBtn = document.getElementById("btn-congrats-retry");
+      if (recap && recapList && recapTitle) {
+        recapList.innerHTML = "";
+        if (missed.length > 0) {
+          recapTitle.textContent = L.congratsRecapTitle;
+          missed.forEach((i) => {
+            const chip = document.createElement("span");
+            chip.className = "px-3 py-1 rounded-full text-sm font-bold border bg-white/70 dark:bg-black/20";
+            chip.style.borderColor = "var(--card-border)";
+            const label = isDialogue ? `${i + 1}. ${(items[i].text || "").replace(/[\[\]]/g, "").slice(0, 28)}…` : items[i].word;
+            chip.textContent = `${label} · ${L.congratsRecapTries(state.tryCounts[i] + 1)}`;
+            recapList.appendChild(chip);
+          });
+          recap.classList.remove("hidden");
+        } else {
+          recap.classList.add("hidden");
         }
       }
+      if (retryBtn) {
+        if (missed.length > 0) {
+          retryBtn.textContent = L.congratsRetry(missed.length);
+          retryBtn.classList.remove("hidden");
+        } else {
+          retryBtn.classList.add("hidden");
+        }
+        retryBtn._missed = missed;
+      }
+
+      if (congratsOverlay) {
+        setTimeout(() => {
+          congratsOverlay.classList.remove("hidden");
+          playCelebrationFanfare();
+          startCongratsStreamers();
+        }, 450);
+      }
+    }
+
+    // Reopens only the cards that took more than one try.
+    function retryMissedItems(missed) {
+      if (!state.currentAssignment || !missed || missed.length === 0) return;
+      stopCongratsStreamers();
+      const congratsOverlay = document.getElementById("congrats-overlay");
+      if (congratsOverlay) congratsOverlay.classList.add("hidden");
+      const bottomNav = document.getElementById("board-bottom-nav");
+      if (bottomNav) bottomNav.classList.remove("hidden");
+      missed.forEach((i) => {
+        state.completedWords.delete(i);
+        state.attemptedWords.delete(i);
+        delete state.sentenceFeedback[i];
+        delete state.tryCounts[i];
+      });
+      state.hasCelebrated = false;
+      refreshBoardItems(missed);
+      const grid = document.getElementById("word-boxes-grid");
+      const first = grid && grid.children[missed[0]];
+      if (first && first.scrollIntoView) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
     function startListeningForWord(index) {
@@ -6169,10 +7482,11 @@
           micBox.classList.add("empty", "italic");
           micBox.textContent = isDialogue ? L.micPausedDialogue : L.micPausedWord;
         }
-        renderBlackboardWorkspace();
+        refreshBoardItems([index]);
         return;
       }
 
+      const prevActive = state.activeWordIndex;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -6204,7 +7518,7 @@
         micBox.textContent = L.micListeningText;
       }
 
-      renderBlackboardWorkspace();
+      refreshBoardItems([prevActive, index]);
       startMicTimer(isDialogue ? 30000 : 10000);
 
       // stopListening() discards the previous recognizer, so every attempt gets a fresh
@@ -6263,7 +7577,7 @@
       }
     }
 
-    function renderBlackboardWorkspace() {
+    function updateBoardHeader() {
       const assignment = state.currentAssignment;
       if (!assignment) return;
 
@@ -6276,7 +7590,6 @@
       const progressText = document.getElementById("board-progress-text");
       const progressUnitLabel = document.getElementById("board-progress-unit");
       const scoreHanamaru = document.getElementById("score-hanamaru-slot");
-      const grid = document.getElementById("word-boxes-grid");
 
       if (phonicsBadge) {
         phonicsBadge.textContent = assignment.phonics;
@@ -6294,20 +7607,31 @@
           : L.boardProgressWords(doneCount, totalCount);
       }
       if (progressUnitLabel) {
-        progressUnitLabel.textContent = isDialogue
-          ? L.boardUnitDialogue
-          : L.boardUnitWords;
+        progressUnitLabel.textContent = isDialogue ? L.boardUnitDialogue : L.boardUnitWords;
       }
 
       if (scoreHanamaru) {
-        if (doneCount === totalCount && totalCount > 0) {
-          scoreHanamaru.innerHTML = createHanamaruSVG();
+        const wantShown = doneCount === totalCount && totalCount > 0;
+        if (wantShown) {
+          if (scoreHanamaru.classList.contains("hidden") || !scoreHanamaru.firstChild) {
+            scoreHanamaru.innerHTML = createHanamaruSVG();
+          }
           scoreHanamaru.classList.remove("hidden");
         } else {
           scoreHanamaru.classList.add("hidden");
         }
       }
+    }
 
+    // Full rebuild: used when the board opens or the language / hint setting changes.
+    function renderBlackboardWorkspace() {
+      const assignment = state.currentAssignment;
+      if (!assignment) return;
+      const isDialogue = isDialogueAssignment(assignment);
+      const items = getAssignmentItems(assignment);
+      updateBoardHeader();
+
+      const grid = document.getElementById("word-boxes-grid");
       if (!grid) return;
       grid.innerHTML = "";
 
@@ -6322,9 +7646,35 @@
       }
     }
 
+    // Rebuilds only the listed cards / rows plus the header. Falls back to a full
+    // rebuild if the grid is not in sync with the assignment.
+    function refreshBoardItems(indices) {
+      const assignment = state.currentAssignment;
+      if (!assignment) return;
+      const isDialogue = isDialogueAssignment(assignment);
+      const items = getAssignmentItems(assignment);
+      const grid = document.getElementById("word-boxes-grid");
+      if (!grid || grid.children.length !== items.length) {
+        renderBlackboardWorkspace();
+        return;
+      }
+      updateBoardHeader();
+      new Set(indices).forEach((i) => {
+        if (i === null || i === undefined || !items[i] || !grid.children[i]) return;
+        const fresh = isDialogue
+          ? buildDialogueRow(items[i], i)
+          : buildWordCard(assignment, items[i], i);
+        grid.replaceChild(fresh, grid.children[i]);
+      });
+    }
+
     function renderElementaryWordCards(grid, assignment, words) {
+      words.forEach((item, index) => grid.appendChild(buildWordCard(assignment, item, index)));
+    }
+
+    function buildWordCard(assignment, item, index) {
       const L = t();
-      words.forEach((item, index) => {
+      {
         const isMatched = state.completedWords.has(index);
         const isAttempted = state.attemptedWords.has(index);
         const isActive = state.activeWordIndex === index;
@@ -6440,13 +7790,17 @@
           });
         }
 
-        grid.appendChild(box);
-      });
+        return box;
+      }
     }
 
     function renderDialogueSentenceRows(grid, sentences) {
+      sentences.forEach((item, index) => grid.appendChild(buildDialogueRow(item, index)));
+    }
+
+    function buildDialogueRow(item, index) {
       const L = t();
-      sentences.forEach((item, index) => {
+      {
         const isMatched = state.completedWords.has(index);
         const isAttempted = state.attemptedWords.has(index);
         const isActive = state.activeWordIndex === index;
@@ -6586,8 +7940,8 @@
           startListeningForWord(index);
         });
 
-        grid.appendChild(row);
-      });
+        return row;
+      }
     }
 
     /**
@@ -8177,6 +9531,11 @@
         if (bottomNav) bottomNav.classList.remove("hidden");
       });
 
+      document.getElementById("btn-congrats-retry")?.addEventListener("click", (e) => {
+        playTapSound();
+        retryMissedItems(e.currentTarget._missed || []);
+      });
+
       document.getElementById("btn-congrats-main")?.addEventListener("click", () => {
         playTapSound();
         returnToMainPage();
@@ -8307,7 +9666,6 @@
     document.addEventListener("DOMContentLoaded", () => {
       CLEAN_HTML_SNAPSHOT = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 
-      prepareEmbedSplashScreen();
       applyTheme("light");
       applyLanguageToUI();
       initAmbientParticles();
