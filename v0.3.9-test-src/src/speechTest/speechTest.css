@@ -1,0 +1,39 @@
+/* v0.3.9.Test speech test page: plain and light */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Hiragino Sans", system-ui, sans-serif; background: #f4f1ea; color: #1f2933; -webkit-text-size-adjust: 100%; }
+.st { max-width: 1100px; margin: 0 auto; padding: env(safe-area-inset-top) 12px 24px; }
+.st-top { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; background: #f4f1ea; border-bottom: 1px solid #d9d2c3; }
+.st-title { font-weight: 700; font-size: 18px; }
+.st-title small { font-weight: 400; color: #5b6670; margin-left: 6px; }
+.st-btn { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid #b9b2a3; background: #fff; color: inherit; min-height: 44px; }
+.st-btn.primary { background: #2c5aa0; border-color: #2c5aa0; color: #fff; }
+.st-btn.warn { background: #fff4d6; border-color: #e0b84a; font-weight: 600; }
+.st-btn.danger { background: #c0392b; border-color: #c0392b; color: #fff; font-weight: 700; }
+.st-engine { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #d9d2c3; font-size: 15px; display: flex; flex-direction: column; gap: 8px; }
+.st-engine.ok { background: #e8f6ec; border-color: #8cc79c; }
+.st-engine.bad { background: #fdecea; border-color: #e3a49c; }
+.st-bar { height: 12px; border-radius: 6px; background: #e6e0d3; overflow: hidden; }
+.st-bar > div { height: 100%; background: #2c5aa0; transition: width .15s; }
+.st-lesson h1 { font-size: 20px; margin: 16px 0 4px; }
+.st-sub { font-weight: 400; color: #5b6670; }
+.st-score { margin: 0 0 10px; font-size: 16px; }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+.st-card { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; min-height: 150px; border-radius: 14px; border: 2px solid #d9d2c3; background: #fff; color: inherit; touch-action: manipulation; }
+.st-card:disabled { opacity: .5; }
+.st-card.active { border-color: #2c5aa0; background: #eaf1fb; animation: st-pulse 1.2s ease-in-out infinite; }
+.st-card.pass { border-color: #4caf6a; }
+.st-card.miss { border-color: #e0a03c; }
+.st-art { font-size: 40px; line-height: 1.1; }
+.st-word { font-size: 18px; font-weight: 700; }
+.st-jp { font-size: 13px; color: #5b6670; }
+.st-heard { font-size: 13px; min-height: 2.6em; text-align: center; }
+@keyframes st-pulse { 50% { box-shadow: 0 0 0 6px rgba(44, 90, 160, .18); } }
+.st-logs { margin-top: 20px; }
+.st-logs-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.st-logs-tools h2 { font-size: 18px; margin: 0 8px 0 0; }
+.st-count { color: #5b6670; font-size: 14px; }
+.st-log-box { margin-top: 8px; height: 45vh; overflow: auto; background: #1f2933; color: #e7e3da; border-radius: 10px; padding: 10px; font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; -webkit-overflow-scrolling: touch; }
+.log-mic { color: #9fd3ff; }
+.log-speech { color: #b8f0c2; }
+.log-error { color: #ff9b8f; }
+.log-sound { color: #e8d48b; }
