@@ -1,0 +1,269 @@
+/**
+ * v0.3.9.Test: a one-page test site for the on-device speech engine (sherpa-onnx).
+ * Only the grade 5 lesson 食べ物 (Food) and the Logs, plus a reset button, so the
+ * microphone can be tested again and again on the school iPads.
+ *
+ * Reused unchanged from Baro v0.3.9: ListenAttempt (when to score), scoreWord + lexicon
+ * (marking), the log store. New: SherpaEngine in place of Safari's speech service.
+ */
+import { render } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import lesson from 'virtual:test-lesson';
+import { ListenAttempt, type AttemptOutcome } from '../speech/attempt';
+import type { TimingProfile } from '../speech/profiles';
+import { scoreWord } from '../core/score';
+import { lexicon } from '../app/reference';
+import { clearLog, formatLine, installErrorLogging, log, logStore, logText, flushLog } from '../app/log';
+import { useStore, createStore } from '../state/createStore';
+import { stripRuby } from '../i18n/furigana';
+import { bootSherpa, type SherpaEngine } from '../speech/sherpaEngine';
+import { deleteSavedModel, loadModelFiles, logStorage, modelIsSaved, type Progress } from '../speech/modelStore';
+import './speechTest.css';
+
+const VERSION = 'v0.3.9.Test';
+const PROGRESS_KEY = 'baro.speechtest.progress';
+
+interface Word { word: string; jp: string; tolerances?: string[]; art?: string }
+interface Lesson { id: string; phonics: string; title: string; words: Word[] }
+const LESSON = lesson as Lesson;
+
+/** The engine reports a finished phrase itself, so word tries wait for that (10 s at most). */
+const PROFILE: TimingProfile = {
+  name: 'chromium', wordStableMs: null, sentenceQuietAllHeardMs: 1000, sentenceQuietMs: 2600,
+  quietOnFinalOnly: true, wordLimitMs: 10_000, sentenceLimitMs: 30_000,
+};
+
+const ENGINE_BASE = new URL('./sherpa/', document.baseURI).href;
+
+/* ------------------------------------------------------------------ state */
+
+interface Result { pass: boolean; heard: string; tries: number }
+type Results = Record<string, Result>;
+
+function loadResults(): Results {
+  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}') as Results; } catch { return {}; }
+}
+function saveResults(r: Results): void {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(r)); } catch { /* storage blocked */ }
+}
+
+type EngineState =
+  | { kind: 'checking' }
+  | { kind: 'loading'; progress: Progress | null; step: string }
+  | { kind: 'ready'; fromDevice: boolean }
+  | { kind: 'failed'; message: string };
+
+const engineStore = createStore<{ s: EngineState }>({ s: { kind: 'checking' } });
+let engine: SherpaEngine | null = null;
+
+async function startEngine(): Promise<void> {
+  engineStore.set({ s: { kind: 'loading', progress: null, step: 'Checking this iPad for a saved copy…' } });
+  try {
+    const saved = await modelIsSaved(ENGINE_BASE);
+    log('app', saved ? 'Speech engine files found on this iPad' : 'Speech engine files not on this iPad yet: downloading');
+    let last = 0;
+    const files = await loadModelFiles(ENGINE_BASE, (p) => {
+      const now = performance.now();
+      if (now - last < 150 && p.loaded < p.total) return;
+      last = now;
+      engineStore.set({ s: { kind: 'loading', progress: p, step: p.fromDevice ? 'Reading from this iPad…' : 'Downloading…' } });
+    });
+    engineStore.set({ s: { kind: 'loading', progress: null, step: 'Starting the speech engine…' } });
+    // ?boost=0 in the address turns off the lesson-word boost, to compare with and without it
+    const boost = new URLSearchParams(location.search).get('boost') !== '0';
+    if (!boost) log('speech', 'Lesson-word boost is OFF (?boost=0)');
+    const boot = await bootSherpa(ENGINE_BASE, files, boost ? LESSON.words.map((w) => w.word) : []);
+    engine = boot.engine;
+    engineStore.set({ s: { kind: 'ready', fromDevice: saved } });
+    void logStorage();
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    log('error', `Speech engine could not start: ${message}`);
+    engineStore.set({ s: { kind: 'failed', message } });
+  }
+}
+
+/* --------------------------------------------------------------- header */
+
+function diagnosticHeader(): string[] {
+  const ua = navigator.userAgent;
+  return [
+    `芭露Phonics ${VERSION} speech test (sherpa-onnx, on-device) diagnostic log`,
+    `Copied: ${new Date().toString()}`,
+    `Device: ${ua}`,
+    `Browser: Safari version ${/Version\/([\d.]+)/.exec(ua)?.[1] ?? 'unknown'}; ${(navigator as Navigator & { standalone?: boolean }).standalone ? 'Home Screen app' : 'browser tab'}`,
+    `Memory hint: ${(navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 'n/a'} GB, cores ${navigator.hardwareConcurrency ?? '?'}`,
+    `Lesson: grade 5 ${LESSON.phonics} (${LESSON.id})`,
+  ];
+}
+
+/* ------------------------------------------------------------------ app */
+
+function App() {
+  const es = useStore(engineStore, (s) => s.s);
+  const [results, setResults] = useState<Results>(loadResults);
+  const [active, setActive] = useState<string | null>(null);
+  const [live, setLive] = useState<{ text: string; secs: number; listening: boolean }>({ text: '', secs: 0, listening: false });
+  const [confirmReset, setConfirmReset] = useState(false);
+  const attempt = useRef<ListenAttempt | null>(null);
+
+  useEffect(() => { saveResults(results); }, [results]);
+
+  const cancelTry = () => { attempt.current?.cancel(); attempt.current = null; setActive(null); };
+
+  const tap = (w: Word) => {
+    if (!engine) return;
+    if (active === w.word && attempt.current) { log('speech', `Tapped "${w.word}" again: scoring now`); attempt.current.stop(); return; }
+    attempt.current?.cancel();
+    log('speech', `Try "${w.word}"`);
+    setActive(w.word);
+    setLive({ text: '', secs: 10, listening: false });
+    const a = new ListenAttempt({
+      engine,
+      mode: 'word',
+      profile: PROFILE,
+      onListening: () => setLive((l) => ({ ...l, listening: true })),
+      onText: (text) => setLive((l) => ({ ...l, text })),
+      onTick: (secs) => setLive((l) => ({ ...l, secs })),
+      onDone: (o: AttemptOutcome) => {
+        if (attempt.current !== a) return;
+        attempt.current = null;
+        setActive(null);
+        if (o.kind === 'heard') {
+          const r = scoreWord({ word: w.word, tolerances: w.tolerances }, o.alternatives, lexicon);
+          log('speech', `Marked "${w.word}": ${r.pass ? 'correct' : 'not yet'} (heard "${r.heard}")`);
+          setResults((prev) => ({ ...prev, [w.word]: { pass: r.pass || !!prev[w.word]?.pass, heard: r.heard, tries: (prev[w.word]?.tries ?? 0) + 1 } }));
+        } else if (o.kind === 'no-speech') {
+          setResults((prev) => ({ ...prev, [w.word]: { pass: !!prev[w.word]?.pass, heard: '', tries: (prev[w.word]?.tries ?? 0) + 1 } }));
+        } else if (o.kind === 'error') {
+          setResults((prev) => ({ ...prev, [w.word]: { pass: !!prev[w.word]?.pass, heard: `⚠️ ${o.code}`, tries: (prev[w.word]?.tries ?? 0) + 1 } }));
+        }
+      },
+    });
+    attempt.current = a;
+    a.start();
+  };
+
+  const reset = () => {
+    if (!confirmReset) { setConfirmReset(true); setTimeout(() => setConfirmReset(false), 4000); return; }
+    cancelTry();
+    setResults({});
+    setConfirmReset(false);
+    log('app', 'Progress reset');
+  };
+
+  const passed = LESSON.words.filter((w) => results[w.word]?.pass).length;
+
+  return (
+    <div class="st">
+      <header class="st-top">
+        <div class="st-title">芭露 Speech test <small>{VERSION} · sherpa-onnx</small></div>
+        <button type="button" class={`st-btn ${confirmReset ? 'danger' : 'warn'}`} onClick={reset}>
+          {confirmReset ? 'もう一度タップでリセット' : '🔄 Reset progress / リセット'}
+        </button>
+      </header>
+
+      <EngineCard s={es} />
+
+      <section class="st-lesson">
+        <h1>Grade 5 · {LESSON.phonics} <span class="st-sub">{LESSON.title}</span></h1>
+        <p class="st-score">⭕ {passed} / {LESSON.words.length}</p>
+        <div class="st-grid">
+          {LESSON.words.map((w) => {
+            const r = results[w.word];
+            const isActive = active === w.word;
+            return (
+              <button type="button" key={w.word} disabled={es.kind !== 'ready'}
+                class={`st-card ${isActive ? 'active' : ''} ${r?.pass ? 'pass' : r ? 'miss' : ''}`}
+                onClick={() => tap(w)}>
+                <span class="st-art">{w.art}</span>
+                <span class="st-word">{w.word}</span>
+                <span class="st-jp">{stripRuby(w.jp)}</span>
+                <span class="st-heard">
+                  {isActive
+                    ? (live.listening ? `🎤 ${live.text || 'Listening… / どうぞ'} (${live.secs})` : '🎤 Opening mic…')
+                    : r ? `${r.pass ? '⭕' : '🔁'} ${r.heard ? `“${r.heard}”` : 'nothing heard'} · ${r.tries}×` : ''}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <Logs />
+    </div>
+  );
+}
+
+function EngineCard({ s }: { s: EngineState }) {
+  if (s.kind === 'ready') {
+    return (
+      <div class="st-engine ok">
+        ✅ Speech engine ready ({s.fromDevice ? 'loaded from this iPad' : 'downloaded and saved on this iPad'}). Tap a card and say the word.
+      </div>
+    );
+  }
+  if (s.kind === 'failed') {
+    return (
+      <div class="st-engine bad" role="alert">
+        ⚠️ The speech engine could not start: {s.message}
+        <button type="button" class="st-btn" onClick={() => void startEngine()}>Try again</button>
+      </div>
+    );
+  }
+  const p = s.kind === 'loading' ? s.progress : null;
+  const pct = p ? Math.round((p.loaded / p.total) * 100) : 0;
+  return (
+    <div class="st-engine">
+      <div>{s.kind === 'loading' ? s.step : 'Checking…'}{p ? ` ${(p.loaded / 1e6).toFixed(1)} / ${(p.total / 1e6).toFixed(1)} MB` : ''}</div>
+      <div class="st-bar"><div style={{ width: `${pct}%` }} /></div>
+    </div>
+  );
+}
+
+function Logs() {
+  const lines = useStore(logStore, (s) => s.lines);
+  const [micOnly, setMicOnly] = useState(false);
+  const [copied, setCopied] = useState('');
+  const box = useRef<HTMLPreElement>(null);
+  const shown = micOnly ? lines.filter((l) => l.kind === 'mic' || l.kind === 'speech' || l.kind === 'error') : lines;
+  useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [shown.length]);
+
+  const copy = async () => {
+    const text = logText(diagnosticHeader());
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+      } catch { ok = false; }
+    }
+    setCopied(ok ? '✓ Copied' : 'Copy failed');
+    setTimeout(() => setCopied(''), 2500);
+  };
+
+  return (
+    <section class="st-logs">
+      <div class="st-logs-tools">
+        <h2>📋 Logs</h2>
+        <button type="button" class="st-btn primary" onClick={() => void copy()}>{copied || 'Copy logs'}</button>
+        <label><input type="checkbox" checked={micOnly} onChange={(e) => setMicOnly((e.target as HTMLInputElement).checked)} /> Mic + speech only</label>
+        <span class="st-count">{shown.length} lines</span>
+        <button type="button" class="st-btn" onClick={() => { clearLog(); log('app', 'Logs cleared'); }}>Clear logs</button>
+        <button type="button" class="st-btn" onClick={() => void deleteSavedModel().then(() => { flushLog(); location.reload(); })}>Delete saved engine + reload</button>
+      </div>
+      <pre ref={box} class="st-log-box" lang="en">
+        {shown.length ? shown.map((l, i) => <span key={i} class={`log-${l.kind}`}>{formatLine(l)}{'\n'}</span>) : 'No log lines yet.'}
+      </pre>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- start */
+
+installErrorLogging();
+log('app', `Speech test ${VERSION} opened (${navigator.userAgent.match(/OS [\d_]+|Version\/[\d.]+/g)?.join(', ') ?? 'unknown browser'})`);
+window.addEventListener('pagehide', () => { log('app', 'Page closed or reloaded'); flushLog(); });
+render(<App />, document.getElementById('app')!);
+void startEngine();
