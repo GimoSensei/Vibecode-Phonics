@@ -35,11 +35,14 @@ interface EmModule {
 /**
  * zipformer: small streaming model (44 MB), shows words while the student talks.
  * moonshine: v0.3.9.Test-2, a model made for short clips (124 MB), checks each recording at the end.
+ * vosk: v0.3.9.Test-4, Kaldi via vosk-browser, limited to the lesson's words (see voskBackend.ts).
  */
-export type EngineName = 'zipformer' | 'moonshine';
+export type EngineName = 'zipformer' | 'moonshine' | 'vosk';
+/** the engines that run in this worker (Vosk runs in vosk-browser's own worker) */
+export type SherpaEngineName = Exclude<EngineName, 'vosk'>;
 
 export type WorkerIn =
-  | { type: 'init'; engine: EngineName; baseUrl: string; files: Record<string, ArrayBuffer>; hotwords: string }
+  | { type: 'init'; engine: SherpaEngineName; baseUrl: string; files: Record<string, ArrayBuffer>; hotwords: string }
   | { type: 'start'; id: number }
   | { type: 'audio'; id: number; sampleRate: number; samples: Float32Array }
   | { type: 'stop'; id: number }
@@ -67,7 +70,7 @@ const post = (m: WorkerOut) => ctx.postMessage(m);
 const WASM = 'sherpa-onnx-wasm-main-asr.wasm';
 let recognizer: SherpaRecognizer | null = null;
 let offline: OfflineRecognizer | null = null;
-let engineName: EngineName = 'zipformer';
+let engineName: SherpaEngineName = 'zipformer';
 /**
  * v0.3.9.Test-2: silence put before the sound. The streaming model loses the first sound of a
  * word without it ("sun" heard as "n"); tests showed it needs about a second.

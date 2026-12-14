@@ -7,7 +7,7 @@
  * happens the files are simply downloaded again.
  */
 import { log } from '../app/log';
-import type { EngineName } from './sherpaWorker';
+import type { SherpaEngineName } from './sherpaWorker';
 
 export const CACHE_NAME = 'baro-speech-sherpa-v1';
 
@@ -16,7 +16,7 @@ export interface ModelFile { name: string; path: string; bytes: number }
 const WASM_FILE: ModelFile = { name: 'sherpa-onnx-wasm-main-asr.wasm', path: 'sherpa-onnx-wasm-main-asr.wasm', bytes: 11_840_286 };
 
 /** Sizes are used for the progress bar when the server does not say how big a file is. */
-export const MODEL_FILES: Record<EngineName, ModelFile[]> = {
+export const MODEL_FILES: Record<SherpaEngineName, ModelFile[]> = {
   zipformer: [
     WASM_FILE,
     { name: 'encoder.int8.onnx', path: 'model/encoder.int8.onnx', bytes: 42_845_182 },
@@ -67,7 +67,7 @@ async function download(url: string, expected: number, onBytes: (n: number) => v
  * Returns every file as bytes. `baseUrl` is the folder holding the engine (ends in "/").
  * The engine script itself (the small .js files) is left to the browser's normal cache.
  */
-export async function loadModelFiles(baseUrl: string, engine: EngineName, onProgress: (p: Progress) => void): Promise<Record<string, ArrayBuffer>> {
+export async function loadModelFiles(baseUrl: string, engine: SherpaEngineName, onProgress: (p: Progress) => void): Promise<Record<string, ArrayBuffer>> {
   const files = MODEL_FILES[engine];
   const t0 = performance.now();
   const cache = await openCache();
@@ -103,7 +103,7 @@ export async function loadModelFiles(baseUrl: string, engine: EngineName, onProg
 }
 
 /** True when every file is already saved on this device. */
-export async function modelIsSaved(baseUrl: string, engine: EngineName): Promise<boolean> {
+export async function modelIsSaved(baseUrl: string, engine: SherpaEngineName): Promise<boolean> {
   const cache = await openCache();
   if (!cache) return false;
   for (const f of MODEL_FILES[engine]) if (!(await cache.match(new URL(f.path, baseUrl).href))) return false;
@@ -113,6 +113,15 @@ export async function modelIsSaved(baseUrl: string, engine: EngineName): Promise
 /** Deletes the saved copy, so the next visit downloads it again (for testing). */
 export async function deleteSavedModel(): Promise<void> {
   try { await caches.delete(CACHE_NAME); log('app', 'Saved speech engine files deleted from this iPad'); } catch { /* ignore */ }
+  // Vosk keeps its own copy in IndexedDB. Wait until it is really gone, so the reload that
+  // follows does not find it again (stop the Vosk engine first, or the deletion has to wait).
+  await new Promise<void>((resolve) => {
+    try {
+      const req = indexedDB.deleteDatabase('/vosk');
+      const timer = setTimeout(resolve, 3000);
+      req.onsuccess = req.onerror = () => { clearTimeout(timer); resolve(); };
+    } catch { resolve(); }
+  });
 }
 
 /** Logs how much space Safari allows and asks it to keep the files (Safari decides by itself). */
