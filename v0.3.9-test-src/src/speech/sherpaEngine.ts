@@ -84,6 +84,18 @@ async function makeWorkletNode(ac: AudioContext, onBlock: (b: Float32Array) => v
 export class SherpaEngine implements SpeechEngine {
   readonly kind = 'sherpa' as const;
   readonly available = true;
+  /**
+   * v0.3.9.Test-2: what the student should do now, for the on-screen cue.
+   * opening = wait, listening = speak now, checking = wait for the mark, idle = done.
+   */
+  onPhase?: (phase: 'opening' | 'listening' | 'checking' | 'idle') => void;
+  /** loudness of the latest sound block, 0 to 1 (for the "I can hear you" bar) */
+  onLevel?: (level: number) => void;
+  private setStatus(st: Status): void {
+    if (st === this.status) return;
+    this.status = st;
+    this.onPhase?.(st === 'finishing' ? 'checking' : st);
+  }
   private h: EngineHandlers = {};
   private id = 0;
   private status: Status = 'idle';
@@ -118,7 +130,7 @@ export class SherpaEngine implements SpeechEngine {
   start(_opts: StartOptions): void {
     if (this.status !== 'idle') this.release('restarted');
     const id = ++this.id;
-    this.status = 'opening';
+    this.setStatus('opening');
     this.tapAt = performance.now();
     this.firstSoundAt = 0;
     this.liveEndAt = 0;
@@ -135,7 +147,7 @@ export class SherpaEngine implements SpeechEngine {
   /** Finish now and check what was said (the student tapped again, or the time is up). */
   stop(): void {
     if (this.status !== 'opening' && this.status !== 'listening') return;
-    this.status = 'finishing';
+    this.setStatus('finishing');
     this.stopLive();
     this.post({ type: 'stop', id: this.id });
   }
@@ -144,7 +156,7 @@ export class SherpaEngine implements SpeechEngine {
     if (this.status === 'idle') return;
     this.post({ type: 'abort', id: this.id });
     this.release('cancelled');
-    this.status = 'idle';
+    this.setStatus('idle');
   }
 
   private post(m: WorkerIn, transfer?: Transferable[]): void {
@@ -160,7 +172,7 @@ export class SherpaEngine implements SpeechEngine {
       const name = (e as DOMException)?.name ?? 'Error';
       log('mic', `Mic could not open after ${Math.round(performance.now() - t0)} ms: ${name} ${String((e as Error)?.message ?? '')}`);
       if (id !== this.id) return;
-      this.status = 'idle';
+      this.setStatus('idle');
       this.post({ type: 'abort', id });
       const code: SpeechErrorCode = name === 'NotAllowedError' || name === 'SecurityError' ? 'blocked-permission'
         : name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'NotReadableError' ? 'no-microphone' : 'unknown';
@@ -264,6 +276,7 @@ export class SherpaEngine implements SpeechEngine {
     // exact silence means the mic isn't really running yet: don't ask the student to speak
     if (p === 0 && !this.sawAudio) { this.zeroBuffers++; return; }
     if (p > this.peak) this.peak = p;
+    this.onLevel?.(p);
     this.samplesSent += data.length;
     if (!this.firstSoundAt) this.firstSoundAt = performance.now();
     this.beginOnce(id, `${this.path === 'worklet' ? 'worklet' : 'script processor'}, ${this.zeroBuffers} silent blocks skipped`);
@@ -301,7 +314,7 @@ export class SherpaEngine implements SpeechEngine {
   private beginOnce(id: number, note: string): void {
     if (this.sawAudio || id !== this.id) return;
     this.sawAudio = true;
-    this.status = 'listening';
+    this.setStatus('listening');
     log('mic', `Listening ${Math.round(performance.now() - this.tapAt)} ms after the tap (${note})`);
     this.h.begin?.();
   }
@@ -351,7 +364,7 @@ export class SherpaEngine implements SpeechEngine {
 
   /** The live path has finished: check the whole recording, then report. */
   private async finishTry(id: number, why: string): Promise<void> {
-    this.status = 'finishing';
+    this.setStatus('finishing');
     this.stopLive();
     const rec = this.recorder;
     const ac = this.audio;
@@ -381,7 +394,7 @@ export class SherpaEngine implements SpeechEngine {
     }
     if (id !== this.id) return;
     this.release(why);
-    this.status = 'idle';
+    this.setStatus('idle');
     // v0.3.9.Test-2: both hearings are passed on (longer first), and the try counts if either
     // matches. The live one can miss sound on some iPads; the recording one can miss a start.
     const live = cleanText(this.liveText);

@@ -33,6 +33,11 @@ Copy these files over the v0.3.9 source tree, then:
 - A second engine to compare: `?engine=moonshine` (Moonshine tiny, made for short clips). Buttons at the top switch engines.
 - The logs show both results, the rate the sound arrived at, and which collector was used.
 
+## v0.3.9.Test-3 (clearer "speak now" cue)
+
+- A big bar at the bottom of the screen shows what to do: grey ✋ まってね… (wait) while the mic gets ready, green 🗣️ いま はなして！ (speak now) only once real sound is arriving from the mic, 👂 きいているよ… with a level bar while the student talks, blue ⏳ チェックちゅう… while checking, then ⭕ できた！ or 🔁 もう一回.
+- The active card shows the same cue. The second of silence the engine needs is added by the app, so students can speak as soon as the green cue appears.
+
 ## Engine and model
 
 - Model: `sherpa-onnx-streaming-zipformer-en-20M-2023-02-17` (int8), from the k2-fsa/sherpa-onnx GitHub releases, Apache-2.0. Trained on LibriSpeech (adult audiobook English).
