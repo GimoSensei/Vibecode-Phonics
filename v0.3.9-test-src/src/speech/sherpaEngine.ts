@@ -12,7 +12,13 @@
  * ("sun" heard as "n"). The recording doesn't go through that path, so it stays correct.
  */
 import type { EngineHandlers, SpeechEngine, SpeechErrorCode, StartOptions } from './types';
-import type { EngineName, WorkerIn, WorkerOut } from './sherpaWorker';
+import type { EngineName, SherpaEngineName, WorkerIn, WorkerOut } from './sherpaWorker';
+
+/** Anything that speaks the worker's messages: the sherpa-onnx worker, or VoskBackend. */
+export interface EngineBackend {
+  postMessage(m: WorkerIn, transfer?: Transferable[]): void;
+  addEventListener(type: 'message', fn: (e: MessageEvent<WorkerOut>) => void): void;
+}
 import { log } from '../app/log';
 
 type Status = 'idle' | 'opening' | 'listening' | 'finishing';
@@ -41,6 +47,9 @@ function pickRecorderType(): string | null {
  * Lower case, no punctuation. The streaming model often adds a stray sound before a word
  * ("t hamburger", "'s french fries"): a lone letter or "'s" at the start is dropped.
  */
+/** What the Vosk engine reports for a sound that is not one of the lesson's words. */
+export const UNKNOWN_SOUND = 'not a lesson word';
+
 export function cleanText(t: string): string {
   const words = t.toLowerCase().replace(/[^a-z' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
   while (words.length > 1 && (words[0] === "'s" || /^[b-hj-z]$/.test(words[0]!))) words.shift();
@@ -121,7 +130,7 @@ export class SherpaEngine implements SpeechEngine {
   private vad = { floor: 1, blocks: 0, speechBlocks: 0, quietMs: 0, spoke: false };
   private fileWaiters = new Map<number, (r: { text: string; ms: number; gain: number }) => void>();
 
-  constructor(private readonly worker: Worker, readonly engineName: EngineName = 'zipformer') {
+  constructor(private readonly worker: EngineBackend, readonly engineName: EngineName = 'zipformer') {
     worker.addEventListener('message', (e: MessageEvent<WorkerOut>) => this.onWorker(e.data));
   }
 
@@ -400,6 +409,14 @@ export class SherpaEngine implements SpeechEngine {
     const live = cleanText(this.liveText);
     const recorded = cleanText(recText ?? '');
     const alts = [...new Set([live, recorded].filter(Boolean))].sort((a, b) => b.length - a.length);
+    // Vosk: an unknown sound just before the word ("um… pizza") counts like "uh" or "um" does in
+    // the main app, which already accepts one filler word in front.
+    for (const a of [...alts]) {
+      const rest = a.startsWith(`${UNKNOWN_SOUND} `) ? a.slice(UNKNOWN_SOUND.length + 1) : '';
+      if (!rest || rest.includes(UNKNOWN_SOUND)) continue;
+      const v = `uh ${rest}`;
+      if (!alts.includes(v)) alts.push(v);
+    }
     log('speech', `Live heard "${this.liveText}" · recording heard ${recText === null ? '(no recording)' : `"${recText}"`} → using ${alts.length ? alts.map((a) => `"${a}"`).join(' or ') : 'nothing'}`);
     if (alts.length) this.h.final?.(alts);
     this.h.end?.();
@@ -466,7 +483,7 @@ export function hotwordLines(words: string[], tokensTxt: string): string {
 export interface SherpaBoot { engine: SherpaEngine; worker: Worker }
 
 /** Starts the worker with the model files and the lesson's words. Resolves when it can listen. */
-export function bootSherpa(baseUrl: string, engineName: EngineName, files: Record<string, ArrayBuffer>, words: string[]): Promise<SherpaBoot> {
+export function bootSherpa(baseUrl: string, engineName: SherpaEngineName, files: Record<string, ArrayBuffer>, words: string[]): Promise<SherpaBoot> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./sherpaWorker.ts', import.meta.url), { type: 'classic' });
     let hotwords = '';
@@ -475,7 +492,7 @@ export function bootSherpa(baseUrl: string, engineName: EngineName, files: Recor
       hotwords = hotwordLines(words, tokens);
       log('speech', `Boosting ${hotwords.split('\n').filter(Boolean).length} of ${words.length} lesson words`);
     }
-    const engine = new SherpaEngine(worker, engineName);
+    const engine = new SherpaEngine(worker as unknown as EngineBackend, engineName);
     const onMsg = (e: MessageEvent<WorkerOut>) => {
       if (e.data.type === 'ready') {
         worker.removeEventListener('message', onMsg);

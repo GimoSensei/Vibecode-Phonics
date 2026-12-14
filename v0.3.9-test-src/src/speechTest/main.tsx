@@ -16,12 +16,13 @@ import { lexicon } from '../app/reference';
 import { clearLog, formatLine, installErrorLogging, log, logStore, logText, flushLog } from '../app/log';
 import { useStore, createStore } from '../state/createStore';
 import { stripRuby } from '../i18n/furigana';
-import { bootSherpa, type SherpaEngine } from '../speech/sherpaEngine';
+import { bootSherpa, SherpaEngine } from '../speech/sherpaEngine';
+import { VoskBackend, voskIsSaved } from '../speech/voskBackend';
 import type { EngineName } from '../speech/sherpaWorker';
 import { deleteSavedModel, loadModelFiles, logStorage, modelIsSaved, type Progress } from '../speech/modelStore';
 import './speechTest.css';
 
-const VERSION = 'v0.3.9.Test-3';
+const VERSION = 'v0.3.9.Test-4';
 const PROGRESS_KEY = 'baro.speechtest.progress';
 
 interface Word { word: string; jp: string; tolerances?: string[]; art?: string }
@@ -43,12 +44,16 @@ const ENGINE_BASE = new URL('./sherpa/', document.baseURI).href;
  * v0.3.9.Test-2: which speech model to test. ?engine=moonshine picks Moonshine (made for short
  * clips, 136 MB); otherwise the small streaming model (56 MB). The page has buttons to switch.
  */
-const ENGINE: EngineName = new URLSearchParams(location.search).get('engine') === 'moonshine' ? 'moonshine' : 'zipformer';
-const ENGINE_LABEL: Record<EngineName, string> = { zipformer: 'Standard (56 MB)', moonshine: 'Moonshine (136 MB)' };
+const ENGINES: EngineName[] = ['zipformer', 'moonshine', 'vosk'];
+const asked = new URLSearchParams(location.search).get('engine');
+const ENGINE: EngineName = asked === 'moonshine' || asked === 'vosk' ? asked : 'zipformer';
+const ENGINE_LABEL: Record<EngineName, string> = { zipformer: 'Standard (56 MB)', moonshine: 'Moonshine (136 MB)', vosk: 'Vosk (47 MB)' };
+/** v0.3.9.Test-4: Vosk's model, packed as vosk-browser expects (unchanged vosk-model-small-en-us-0.15) */
+const VOSK_MODEL_URL = new URL('./vosk/vosk-model-small-en-us-0.15.tar.gz', document.baseURI).href;
 
 function engineUrl(e: EngineName): string {
   const u = new URL(location.href);
-  if (e === 'moonshine') u.searchParams.set('engine', 'moonshine'); else u.searchParams.delete('engine');
+  if (e === 'zipformer') u.searchParams.delete('engine'); else u.searchParams.set('engine', e);
   return u.href;
 }
 
@@ -72,11 +77,26 @@ type EngineState =
 
 const engineStore = createStore<{ s: EngineState }>({ s: { kind: 'checking' } });
 let engine: SherpaEngine | null = null;
+let voskBackend: VoskBackend | null = null;
+
+async function startVosk(): Promise<void> {
+  const saved = await voskIsSaved();
+  log('app', saved ? 'Vosk model found on this iPad' : 'Vosk model not on this iPad yet: downloading (about 41 MB)');
+  engineStore.set({ s: { kind: 'loading', progress: null, step: saved ? 'Reading Vosk from this iPad…' : 'Downloading and unpacking Vosk (about 41 MB, first time only)…' } });
+  const t0 = performance.now();
+  const backend = await VoskBackend.create(VOSK_MODEL_URL, LESSON.words.map((w) => w.word));
+  voskBackend = backend;
+  log('speech', `Speech engine (vosk) ready in ${((performance.now() - t0) / 1000).toFixed(1)} s, listening only for the ${LESSON.words.length} lesson words`);
+  engine = new SherpaEngine(backend, 'vosk');
+  engineStore.set({ s: { kind: 'ready', fromDevice: saved } });
+  void logStorage();
+}
 
 async function startEngine(): Promise<void> {
   engineStore.set({ s: { kind: 'loading', progress: null, step: 'Checking this iPad for a saved copy…' } });
   try {
     log('app', `Engine: ${ENGINE_LABEL[ENGINE]}`);
+    if (ENGINE === 'vosk') { await startVosk(); return; }
     const saved = await modelIsSaved(ENGINE_BASE, ENGINE);
     log('app', saved ? 'Speech engine files found on this iPad' : 'Speech engine files not on this iPad yet: downloading');
     let last = 0;
@@ -106,7 +126,7 @@ async function startEngine(): Promise<void> {
 function diagnosticHeader(): string[] {
   const ua = navigator.userAgent;
   return [
-    `芭露Phonics ${VERSION} speech test (sherpa-onnx, on-device) diagnostic log`,
+    `芭露Phonics ${VERSION} speech test (on-device: sherpa-onnx / Vosk) diagnostic log`,
     `Copied: ${new Date().toString()}`,
     `Device: ${ua}`,
     `Browser: Safari version ${/Version\/([\d.]+)/.exec(ua)?.[1] ?? 'unknown'}; ${(navigator as Navigator & { standalone?: boolean }).standalone ? 'Home Screen app' : 'browser tab'}`,
@@ -204,9 +224,9 @@ function App() {
   return (
     <div class="st">
       <header class="st-top">
-        <div class="st-title">芭露 Speech test <small>{VERSION} · sherpa-onnx</small></div>
+        <div class="st-title">芭露 Speech test <small>{VERSION}</small></div>
         <nav class="st-engines" aria-label="Speech engine">
-          {(['zipformer', 'moonshine'] as EngineName[]).map((e) => (
+          {ENGINES.map((e) => (
             <a key={e} class={`st-btn ${e === ENGINE ? 'primary' : ''}`} href={engineUrl(e)} aria-current={e === ENGINE ? 'page' : undefined}>{ENGINE_LABEL[e]}</a>
           ))}
         </nav>
@@ -352,7 +372,7 @@ function Logs() {
         <label><input type="checkbox" checked={micOnly} onChange={(e) => setMicOnly((e.target as HTMLInputElement).checked)} /> Mic + speech only</label>
         <span class="st-count">{shown.length} lines</span>
         <button type="button" class="st-btn" onClick={() => { clearLog(); log('app', 'Logs cleared'); }}>Clear logs</button>
-        <button type="button" class="st-btn" onClick={() => void deleteSavedModel().then(() => { flushLog(); location.reload(); })}>Delete saved engine + reload</button>
+        <button type="button" class="st-btn" onClick={() => { voskBackend?.close(); void deleteSavedModel().then(() => { flushLog(); location.reload(); }); }}>Delete saved engine + reload</button>
       </div>
       <pre ref={box} class="st-log-box" lang="en">
         {shown.length ? shown.map((l, i) => <span key={i} class={`log-${l.kind}`}>{formatLine(l)}{'\n'}</span>) : 'No log lines yet.'}
