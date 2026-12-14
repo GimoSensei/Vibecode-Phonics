@@ -25,9 +25,18 @@ Copy these files over the v0.3.9 source tree, then:
 
 `public-speech-test/sherpa/` holds the engine files listed below (not repeated here, see `../v0.3.9-test/sherpa/`).
 
+## v0.3.9.Test-2 (fix for "sun" heard as "n")
+
+- Cause: the streaming model drops the first sound of a word when the sound starts with no silence before it. Each try now starts with 1 s of silence before the mic's sound.
+- Each try is also recorded (MediaRecorder) and the whole recording is checked again at the end. Both results go to the marking, and the try counts if either matches.
+- The mic now opens before the sound input is made (iPads can run a sound input made earlier at the wrong speed). The iPad's voice processing is switched off, and an AudioWorklet collects the sound, with ScriptProcessor as the fallback.
+- A second engine to compare: `?engine=moonshine` (Moonshine tiny, made for short clips). Buttons at the top switch engines.
+- The logs show both results, the rate the sound arrived at, and which collector was used.
+
 ## Engine and model
 
 - Model: `sherpa-onnx-streaming-zipformer-en-20M-2023-02-17` (int8), from the k2-fsa/sherpa-onnx GitHub releases, Apache-2.0. Trained on LibriSpeech (adult audiobook English).
+- Moonshine tiny int8 (`sherpa-onnx-moonshine-tiny-en-int8`), from the same releases, MIT licence (Useful Sensors). 124 MB.
 - Web engine: `sherpa-onnx-wasm-main-asr.{js,wasm}` + `sherpa-onnx-asr.js`, official sherpa-onnx web build as repackaged in the npm package `speech-asr@1.1.6` (MIT). sherpa-onnx itself is Apache-2.0. `scripts/patch-glue.mjs` removes the bundled `.data` preload so the model can come from Cache Storage instead.
 
 ## Test switches
