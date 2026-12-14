@@ -17,23 +17,40 @@ import { clearLog, formatLine, installErrorLogging, log, logStore, logText, flus
 import { useStore, createStore } from '../state/createStore';
 import { stripRuby } from '../i18n/furigana';
 import { bootSherpa, type SherpaEngine } from '../speech/sherpaEngine';
+import type { EngineName } from '../speech/sherpaWorker';
 import { deleteSavedModel, loadModelFiles, logStorage, modelIsSaved, type Progress } from '../speech/modelStore';
 import './speechTest.css';
 
-const VERSION = 'v0.3.9.Test';
+const VERSION = 'v0.3.9.Test-2';
 const PROGRESS_KEY = 'baro.speechtest.progress';
 
 interface Word { word: string; jp: string; tolerances?: string[]; art?: string }
 interface Lesson { id: string; phonics: string; title: string; words: Word[] }
 const LESSON = lesson as Lesson;
 
-/** The engine reports a finished phrase itself, so word tries wait for that (10 s at most). */
+/**
+ * The engine finishes each try itself (when the student stops talking, or after 8 s) and then
+ * checks the whole recording, so the page's own limit is only a safety net.
+ */
 const PROFILE: TimingProfile = {
   name: 'chromium', wordStableMs: null, sentenceQuietAllHeardMs: 1000, sentenceQuietMs: 2600,
-  quietOnFinalOnly: true, wordLimitMs: 10_000, sentenceLimitMs: 30_000,
+  quietOnFinalOnly: true, wordLimitMs: 20_000, sentenceLimitMs: 30_000,
 };
 
 const ENGINE_BASE = new URL('./sherpa/', document.baseURI).href;
+
+/**
+ * v0.3.9.Test-2: which speech model to test. ?engine=moonshine picks Moonshine (made for short
+ * clips, 136 MB); otherwise the small streaming model (56 MB). The page has buttons to switch.
+ */
+const ENGINE: EngineName = new URLSearchParams(location.search).get('engine') === 'moonshine' ? 'moonshine' : 'zipformer';
+const ENGINE_LABEL: Record<EngineName, string> = { zipformer: 'Standard (56 MB)', moonshine: 'Moonshine (136 MB)' };
+
+function engineUrl(e: EngineName): string {
+  const u = new URL(location.href);
+  if (e === 'moonshine') u.searchParams.set('engine', 'moonshine'); else u.searchParams.delete('engine');
+  return u.href;
+}
 
 /* ------------------------------------------------------------------ state */
 
@@ -59,10 +76,11 @@ let engine: SherpaEngine | null = null;
 async function startEngine(): Promise<void> {
   engineStore.set({ s: { kind: 'loading', progress: null, step: 'Checking this iPad for a saved copy…' } });
   try {
-    const saved = await modelIsSaved(ENGINE_BASE);
+    log('app', `Engine: ${ENGINE_LABEL[ENGINE]}`);
+    const saved = await modelIsSaved(ENGINE_BASE, ENGINE);
     log('app', saved ? 'Speech engine files found on this iPad' : 'Speech engine files not on this iPad yet: downloading');
     let last = 0;
-    const files = await loadModelFiles(ENGINE_BASE, (p) => {
+    const files = await loadModelFiles(ENGINE_BASE, ENGINE, (p) => {
       const now = performance.now();
       if (now - last < 150 && p.loaded < p.total) return;
       last = now;
@@ -72,7 +90,7 @@ async function startEngine(): Promise<void> {
     // ?boost=0 in the address turns off the lesson-word boost, to compare with and without it
     const boost = new URLSearchParams(location.search).get('boost') !== '0';
     if (!boost) log('speech', 'Lesson-word boost is OFF (?boost=0)');
-    const boot = await bootSherpa(ENGINE_BASE, files, boost ? LESSON.words.map((w) => w.word) : []);
+    const boot = await bootSherpa(ENGINE_BASE, ENGINE, files, boost ? LESSON.words.map((w) => w.word) : []);
     engine = boot.engine;
     engineStore.set({ s: { kind: 'ready', fromDevice: saved } });
     void logStorage();
@@ -94,6 +112,7 @@ function diagnosticHeader(): string[] {
     `Browser: Safari version ${/Version\/([\d.]+)/.exec(ua)?.[1] ?? 'unknown'}; ${(navigator as Navigator & { standalone?: boolean }).standalone ? 'Home Screen app' : 'browser tab'}`,
     `Memory hint: ${(navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 'n/a'} GB, cores ${navigator.hardwareConcurrency ?? '?'}`,
     `Lesson: grade 5 ${LESSON.phonics} (${LESSON.id})`,
+    `Engine: ${ENGINE_LABEL[ENGINE]}`,
   ];
 }
 
@@ -113,7 +132,8 @@ function App() {
 
   const tap = (w: Word) => {
     if (!engine) return;
-    if (active === w.word && attempt.current) { log('speech', `Tapped "${w.word}" again: scoring now`); attempt.current.stop(); return; }
+    // tapped again: the engine finishes and checks the whole recording, then the try is marked
+    if (active === w.word && attempt.current) { log('speech', `Tapped "${w.word}" again: checking now`); engine.stop(); return; }
     attempt.current?.cancel();
     log('speech', `Try "${w.word}"`);
     setActive(w.word);
@@ -158,6 +178,11 @@ function App() {
     <div class="st">
       <header class="st-top">
         <div class="st-title">芭露 Speech test <small>{VERSION} · sherpa-onnx</small></div>
+        <nav class="st-engines" aria-label="Speech engine">
+          {(['zipformer', 'moonshine'] as EngineName[]).map((e) => (
+            <a key={e} class={`st-btn ${e === ENGINE ? 'primary' : ''}`} href={engineUrl(e)} aria-current={e === ENGINE ? 'page' : undefined}>{ENGINE_LABEL[e]}</a>
+          ))}
+        </nav>
         <button type="button" class={`st-btn ${confirmReset ? 'danger' : 'warn'}`} onClick={reset}>
           {confirmReset ? 'もう一度タップでリセット' : '🔄 Reset progress / リセット'}
         </button>
@@ -181,7 +206,7 @@ function App() {
                 <span class="st-jp">{stripRuby(w.jp)}</span>
                 <span class="st-heard">
                   {isActive
-                    ? (live.listening ? `🎤 ${live.text || 'Listening… / どうぞ'} (${live.secs})` : '🎤 Opening mic…')
+                    ? (live.listening ? `🎤 ${live.text || 'Listening… / どうぞ'}` : '🎤 Opening mic…')
                     : r ? `${r.pass ? '⭕' : '🔁'} ${r.heard ? `“${r.heard}”` : 'nothing heard'} · ${r.tries}×` : ''}
                 </span>
               </button>

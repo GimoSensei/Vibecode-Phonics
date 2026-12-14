@@ -3,14 +3,83 @@
  * speech service. It implements the same SpeechEngine interface as WebSpeechEngine, so the
  * existing listening logic (ListenAttempt) and scoring are used unchanged.
  *
- * Each try: open the microphone, stream the sound to the background worker, get text back,
- * close the microphone. Everything is logged so mic problems can be compared with v0.3.9.
+ * Each try: open the microphone, record it, and also stream the sound live to the background
+ * worker (for the words-so-far display and to notice when the student stops). When the try ends,
+ * the whole recording is checked once more and that result is the one marked. Everything is
+ * logged so mic problems can be compared with v0.3.9.
+ *
+ * v0.3.9.Test-2: on iPad the live sound could reach the engine at the wrong speed or with gaps
+ * ("sun" heard as "n"). The recording doesn't go through that path, so it stays correct.
  */
 import type { EngineHandlers, SpeechEngine, SpeechErrorCode, StartOptions } from './types';
-import type { WorkerIn, WorkerOut } from './sherpaWorker';
+import type { EngineName, WorkerIn, WorkerOut } from './sherpaWorker';
 import { log } from '../app/log';
 
 type Status = 'idle' | 'opening' | 'listening' | 'finishing';
+
+/** Longest a try may last before the engine finishes it itself (the page's own limit is longer). */
+export const MAX_TRY_MS = 8000;
+
+/**
+ * v0.3.9.Test-2: the mic's sound on iPad, as the engine receives it. "Raw" switches off the
+ * iPad's voice processing (noise and echo removal, automatic volume), which on some iPads
+ * swallows the start of a word. Nothing is played while listening, so echo removal isn't needed.
+ */
+const MIC_CONSTRAINTS: MediaTrackConstraints = {
+  echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1,
+};
+
+function pickRecorderType(): string | null {
+  if (typeof MediaRecorder === 'undefined') return null;
+  for (const t of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']) {
+    try { if (MediaRecorder.isTypeSupported(t)) return t; } catch { /* ignore */ }
+  }
+  return '';
+}
+
+/**
+ * Lower case, no punctuation. The streaming model often adds a stray sound before a word
+ * ("t hamburger", "'s french fries"): a lone letter or "'s" at the start is dropped.
+ */
+export function cleanText(t: string): string {
+  const words = t.toLowerCase().replace(/[^a-z' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  while (words.length > 1 && (words[0] === "'s" || /^[b-hj-z]$/.test(words[0]!))) words.shift();
+  return words.join(' ');
+}
+
+/** Collects the mic's sound in blocks of 4096 samples, away from the page's main work. */
+const WORKLET_SOURCE = `
+class BaroMic extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Float32Array(4096); this.n = 0; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (ch) {
+      for (let i = 0; i < ch.length; i++) {
+        this.buf[this.n++] = ch[i];
+        if (this.n === this.buf.length) { this.port.postMessage(this.buf, [this.buf.buffer]); this.buf = new Float32Array(4096); this.n = 0; }
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('baro-mic', BaroMic);
+`;
+
+async function makeWorkletNode(ac: AudioContext, onBlock: (b: Float32Array) => void): Promise<AudioWorkletNode> {
+  if (!ac.audioWorklet || typeof AudioWorkletNode === 'undefined') throw new Error('not supported');
+  const url = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
+  try {
+    await Promise.race([
+      ac.audioWorklet.addModule(url),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timed out')), 1500)),
+    ]);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  const node = new AudioWorkletNode(ac, 'baro-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
+  node.port.onmessage = (e: MessageEvent<Float32Array>) => onBlock(e.data);
+  return node;
+}
 
 export class SherpaEngine implements SpeechEngine {
   readonly kind = 'sherpa' as const;
@@ -21,42 +90,60 @@ export class SherpaEngine implements SpeechEngine {
   private audio: AudioContext | null = null;
   private mic: MediaStream | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
-  private proc: ScriptProcessorNode | null = null;
+  private node: AudioNode | null = null;
+  private path: 'worklet' | 'script' = 'script';
+  private recorder: MediaRecorder | null = null;
+  private chunks: Blob[] = [];
+  private recorderStopped: Promise<void> | null = null;
+  private tapAt = 0;
   private openedAt = 0;
+  private firstSoundAt = 0;
+  private liveEndAt = 0;
   private peak = 0;
   private samplesSent = 0;
+  private zeroBuffers = 0;
   private sawAudio = false;
+  private liveText = '';
+  private maxTimer: ReturnType<typeof setTimeout> | undefined;
+  /** v0.3.9.Test-2: simple "is someone talking" check, for the engine with no live words */
+  private vad = { floor: 1, blocks: 0, speechBlocks: 0, quietMs: 0, spoke: false };
+  private fileWaiters = new Map<number, (r: { text: string; ms: number; gain: number }) => void>();
 
-  constructor(private readonly worker: Worker) {
+  constructor(private readonly worker: Worker, readonly engineName: EngineName = 'zipformer') {
     worker.addEventListener('message', (e: MessageEvent<WorkerOut>) => this.onWorker(e.data));
   }
 
   setHandlers(h: EngineHandlers): void { this.h = h; }
 
   start(_opts: StartOptions): void {
-    if (this.status !== 'idle') this.closeMic('restarted');
+    if (this.status !== 'idle') this.release('restarted');
     const id = ++this.id;
     this.status = 'opening';
+    this.tapAt = performance.now();
+    this.firstSoundAt = 0;
+    this.liveEndAt = 0;
     this.peak = 0;
     this.samplesSent = 0;
+    this.zeroBuffers = 0;
     this.sawAudio = false;
-    // the sound player must be created or woken inside the tap, before any waiting
-    this.wakeAudio();
+    this.liveText = '';
+    this.vad = { floor: 1, blocks: 0, speechBlocks: 0, quietMs: 0, spoke: false };
     this.post({ type: 'start', id });
     void this.openMic(id);
   }
 
+  /** Finish now and check what was said (the student tapped again, or the time is up). */
   stop(): void {
-    if (this.status === 'idle') return;
+    if (this.status !== 'opening' && this.status !== 'listening') return;
     this.status = 'finishing';
-    this.closeMic('stopped by tap');
+    this.stopLive();
     this.post({ type: 'stop', id: this.id });
   }
 
   abort(): void {
     if (this.status === 'idle') return;
     this.post({ type: 'abort', id: this.id });
-    this.closeMic('cancelled');
+    this.release('cancelled');
     this.status = 'idle';
   }
 
@@ -64,25 +151,11 @@ export class SherpaEngine implements SpeechEngine {
     this.worker.postMessage(m, transfer ?? []);
   }
 
-  private wakeAudio(): void {
-    try {
-      if (!this.audio || this.audio.state === 'closed') {
-        const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        this.audio = new Ctor();
-        log('mic', `Sound input created (${this.audio.sampleRate} Hz)`);
-        this.audio.onstatechange = () => log('mic', `Sound input is now "${this.audio?.state}"`);
-      }
-      if (this.audio.state !== 'running') void this.audio.resume().catch((e) => log('mic', `Sound input could not wake: ${String(e)}`));
-    } catch (e) {
-      log('error', `Sound input could not start: ${String(e)}`);
-    }
-  }
-
   private async openMic(id: number): Promise<void> {
-    const t0 = performance.now();
+    const t0 = this.tapAt;
     let mic: MediaStream;
     try {
-      mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      mic = await navigator.mediaDevices.getUserMedia({ audio: MIC_CONSTRAINTS });
     } catch (e) {
       const name = (e as DOMException)?.name ?? 'Error';
       log('mic', `Mic could not open after ${Math.round(performance.now() - t0)} ms: ${name} ${String((e as Error)?.message ?? '')}`);
@@ -96,79 +169,244 @@ export class SherpaEngine implements SpeechEngine {
       return;
     }
     if (id !== this.id || this.status !== 'opening') { mic.getTracks().forEach((t) => t.stop()); return; }
+    this.mic = mic;
+    this.openedAt = performance.now();
     const track = mic.getAudioTracks()[0];
-    const ms = Math.round(performance.now() - t0);
-    log('mic', `Mic opened in ${ms} ms (${track?.label || 'microphone'}, ${track?.readyState ?? '?'}${track?.muted ? ', muted' : ''})`);
+    const st = (track?.getSettings?.() ?? {}) as MediaTrackSettings & { sampleRate?: number };
+    log('mic', `Mic opened in ${Math.round(this.openedAt - t0)} ms (${track?.label || 'microphone'}, ${track?.readyState ?? '?'}${track?.muted ? ', muted' : ''}; mic ${st.sampleRate ?? '?'} Hz, echo ${String(st.echoCancellation ?? '?')}, noise ${String(st.noiseSuppression ?? '?')}, volume ${String(st.autoGainControl ?? '?')})`);
     if (track) {
       track.onmute = () => log('mic', 'Mic track muted by the iPad');
       track.onunmute = () => log('mic', 'Mic track unmuted');
       track.onended = () => log('mic', 'Mic track ended by the iPad');
     }
-    const ac = this.audio;
-    if (!ac) { this.h.error?.('unknown'); this.h.end?.(); return; }
-    if (ac.state !== 'running') {
-      try { await ac.resume(); } catch { /* logged by onstatechange */ }
-    }
-    this.mic = mic;
-    this.openedAt = performance.now();
-    this.source = ac.createMediaStreamSource(mic);
-    // ScriptProcessor is old but works on every iPad Safari version we support
-    this.proc = ac.createScriptProcessor(4096, 1, 1);
-    this.proc.onaudioprocess = (ev) => {
-      if (id !== this.id || this.status !== 'listening' && this.status !== 'opening') return;
-      const data = ev.inputBuffer.getChannelData(0);
-      const copy = new Float32Array(data);
-      for (let i = 0; i < copy.length; i += 16) { const v = Math.abs(copy[i]!); if (v > this.peak) this.peak = v; }
-      this.samplesSent += copy.length;
-      if (!this.sawAudio) {
-        this.sawAudio = true;
-        this.status = 'listening';
-        log('mic', `Sound arriving ${Math.round(performance.now() - t0)} ms after the tap (sound input ${ac.state})`);
-        this.h.begin?.();
+
+    // 1. A plain recording of the whole try. It doesn't go through the live sound path, so it
+    //    stays correct even when that path runs at the wrong speed or drops sound.
+    const type = pickRecorderType();
+    this.chunks = [];
+    this.recorder = null;
+    this.recorderStopped = null;
+    if (type !== null) {
+      try {
+        const rec = type ? new MediaRecorder(mic, { mimeType: type }) : new MediaRecorder(mic);
+        this.recorderStopped = new Promise<void>((resolve) => {
+          rec.onstop = () => resolve();
+          rec.onerror = (ev) => { log('mic', `Recorder problem: ${String((ev as unknown as { error?: Error }).error?.message ?? 'unknown')}`); resolve(); };
+        });
+        rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) this.chunks.push(ev.data); };
+        rec.start();
+        this.recorder = rec;
+      } catch (e) {
+        log('mic', `Recorder could not start (${String(e)}): using the live sound only`);
       }
-      this.post({ type: 'audio', id, sampleRate: ac.sampleRate, samples: copy }, [copy.buffer]);
-    };
-    this.source.connect(this.proc);
-    this.proc.connect(ac.destination);
-    // no sound at all after 2 s: the mic is open but silent (the problem we are looking for)
+    } else {
+      log('mic', 'This browser cannot record: using the live sound only');
+    }
+
+    // 2. The live sound path, for the words-so-far display and to notice when the student stops.
+    //    v0.3.9.Test-2: made AFTER the mic is open. On iPad, a sound player made before the mic
+    //    opens can keep running at the wrong speed once the mic switches the iPad into recording.
+    let ac: AudioContext;
+    try {
+      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ac = new Ctor();
+      this.audio = ac;
+      ac.onstatechange = () => log('mic', `Sound input is now "${ac.state}"`);
+      if (ac.state !== 'running') {
+        await Promise.race([ac.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 800))]);
+      }
+    } catch (e) {
+      log('error', `Sound input could not start: ${String(e)}`);
+      this.audio = null;
+      // the recording still works: finish when the time is up
+      this.armMax(id);
+      this.beginOnce(id, 'no live sound');
+      return;
+    }
+    if (id !== this.id || this.status !== 'opening') return;
+    log('mic', `Sound input ${ac.state} at ${ac.sampleRate} Hz`);
+    this.source = ac.createMediaStreamSource(mic);
+    const onBlock = (data: Float32Array) => this.onBlock(id, ac.sampleRate, data);
+    // v0.3.9.Test-2: an AudioWorklet collects the sound away from the page, so a busy page can't
+    // drop the start of a word. Older iPads fall back to the ScriptProcessor.
+    let node: AudioNode | null = null;
+    try {
+      node = await makeWorkletNode(ac, onBlock);
+      this.path = 'worklet';
+    } catch (e) {
+      log('mic', `Sound collector (worklet) not available (${e instanceof Error ? e.message : String(e)}): using the older one`);
+    }
+    if (id !== this.id || this.status !== 'opening' || !this.source) { try { node?.disconnect(); } catch { /* ignore */ } return; }
+    if (!node) {
+      const proc = ac.createScriptProcessor(4096, 1, 1);
+      proc.onaudioprocess = (ev) => onBlock(new Float32Array(ev.inputBuffer.getChannelData(0)));
+      node = proc;
+      this.path = 'script';
+    }
+    this.node = node;
+    this.source.connect(node);
+    node.connect(ac.destination);
+    this.armMax(id);
     setTimeout(() => {
       if (id === this.id && !this.sawAudio && this.status === 'opening') {
-        log('mic', `No sound from the mic 2 s after it opened (sound input "${ac.state}")`);
+        log('mic', `No sound from the mic 2 s after it opened (sound input "${ac.state}", ${this.zeroBuffers} silent blocks)`);
+        // keep going on the recording alone
+        this.beginOnce(id, 'no live sound after 2 s');
       }
     }, 2000);
   }
 
-  private closeMic(why: string): void {
-    const secs = this.openedAt ? ((performance.now() - this.openedAt) / 1000).toFixed(1) : '0';
-    if (this.proc) { this.proc.onaudioprocess = null; try { this.proc.disconnect(); } catch { /* ignore */ } }
-    if (this.source) { try { this.source.disconnect(); } catch { /* ignore */ } }
-    if (this.mic) {
-      this.mic.getTracks().forEach((t) => t.stop());
-      const rate = this.audio?.sampleRate ?? 48000;
-      const level = this.peak < 0.002 ? 'silent' : this.peak < 0.02 ? 'very quiet' : this.peak < 0.1 ? 'quiet' : 'good';
-      log('mic', `Mic closed (${why}) after ${secs} s, ${(this.samplesSent / rate).toFixed(1)} s of sound, loudest ${(this.peak * 100).toFixed(1)}% (${level})`);
+  /** One block of live sound (always a fresh copy, so it can be handed to the worker). */
+  private onBlock(id: number, rate: number, data: Float32Array): void {
+    if (id !== this.id || (this.status !== 'listening' && this.status !== 'opening')) return;
+    let p = 0;
+    for (let i = 0; i < data.length; i += 8) { const v = Math.abs(data[i]!); if (v > p) p = v; }
+    // exact silence means the mic isn't really running yet: don't ask the student to speak
+    if (p === 0 && !this.sawAudio) { this.zeroBuffers++; return; }
+    if (p > this.peak) this.peak = p;
+    this.samplesSent += data.length;
+    if (!this.firstSoundAt) this.firstSoundAt = performance.now();
+    this.beginOnce(id, `${this.path === 'worklet' ? 'worklet' : 'script processor'}, ${this.zeroBuffers} silent blocks skipped`);
+    if (this.engineName === 'moonshine') this.checkTalking(id, rate, data);
+    this.post({ type: 'audio', id, sampleRate: rate, samples: data }, [data.buffer]);
+  }
+
+  /**
+   * Notices when the student has finished: loud blocks, then 0.9 s quieter than that. Only used
+   * with Moonshine, which can't tell us while it listens (the streaming model does it itself).
+   */
+  private checkTalking(id: number, rate: number, data: Float32Array): void {
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) sum += data[i]! * data[i]!;
+    const rms = Math.sqrt(sum / data.length);
+    const v = this.vad;
+    v.blocks++;
+    if (v.blocks <= 3) v.floor = Math.min(v.floor, rms);
+    const loud = rms > Math.max(0.004, v.floor * 3);
+    const ms = (data.length / rate) * 1000;
+    if (loud) {
+      v.speechBlocks++;
+      v.quietMs = 0;
+      if (v.speechBlocks >= 2 && !v.spoke) { v.spoke = true; log('mic', `Talking heard (level ${(rms * 100).toFixed(1)}%, room ${(v.floor * 100).toFixed(2)}%)`); }
+    } else if (v.spoke) {
+      v.quietMs += ms;
+      if (v.quietMs >= 900) { log('mic', 'Student stopped talking'); this.stop(); }
+    } else if (v.blocks * ms > 6000) {
+      log('mic', 'Nothing loud heard for 6 s');
+      this.stop();
     }
-    this.proc = null;
+    void id;
+  }
+
+  private beginOnce(id: number, note: string): void {
+    if (this.sawAudio || id !== this.id) return;
+    this.sawAudio = true;
+    this.status = 'listening';
+    log('mic', `Listening ${Math.round(performance.now() - this.tapAt)} ms after the tap (${note})`);
+    this.h.begin?.();
+  }
+
+  private armMax(id: number): void {
+    clearTimeout(this.maxTimer);
+    this.maxTimer = setTimeout(() => { if (id === this.id) this.stop(); }, MAX_TRY_MS);
+  }
+
+  /** Stops the live sound path (the mic and the recording keep going until `release`). */
+  private stopLive(): void {
+    clearTimeout(this.maxTimer);
+    if (this.node && !this.liveEndAt) this.liveEndAt = performance.now();
+    const n = this.node;
+    if (n) {
+      if (n instanceof ScriptProcessorNode) n.onaudioprocess = null;
+      else (n as AudioWorkletNode).port.onmessage = null;
+      try { n.disconnect(); } catch { /* ignore */ }
+    }
+    if (this.source) { try { this.source.disconnect(); } catch { /* ignore */ } }
+    this.node = null;
     this.source = null;
+  }
+
+  /** Closes everything for this try. */
+  private release(why: string): void {
+    this.stopLive();
+    if (this.recorder && this.recorder.state !== 'inactive') { try { this.recorder.stop(); } catch { /* ignore */ } }
+    this.recorder = null;
+    if (this.mic) {
+      const secs = (performance.now() - this.openedAt) / 1000;
+      const rate = this.audio?.sampleRate ?? 48000;
+      const liveSecs = this.firstSoundAt ? ((this.liveEndAt || performance.now()) - this.firstSoundAt) / 1000 : 0;
+      const measured = liveSecs > 0.5 ? Math.round(this.samplesSent / liveSecs) : 0;
+      const level = this.peak < 0.002 ? 'silent' : this.peak < 0.02 ? 'very quiet' : this.peak < 0.1 ? 'quiet' : 'good';
+      log('mic', `Mic closed (${why}) after ${secs.toFixed(1)} s; live sound ${(this.samplesSent / rate).toFixed(1)} s` +
+        (measured ? ` (arrived at about ${measured} Hz for ${rate} Hz${Math.abs(measured - rate) / rate > 0.1 ? ': WRONG SPEED OR GAPS' : ''})` : '') +
+        `, loudest ${(this.peak * 100).toFixed(1)}% (${level}), collector ${this.path}`);
+      this.mic.getTracks().forEach((t) => t.stop());
+    }
     this.mic = null;
     this.openedAt = 0;
+    const ac = this.audio;
+    this.audio = null;
+    if (ac && ac.state !== 'closed') void ac.close().catch(() => undefined);
+  }
+
+  /** The live path has finished: check the whole recording, then report. */
+  private async finishTry(id: number, why: string): Promise<void> {
+    this.status = 'finishing';
+    this.stopLive();
+    const rec = this.recorder;
+    const ac = this.audio;
+    let recText: string | null = null;
+    if (rec && this.recorderStopped) {
+      try {
+        if (rec.state !== 'inactive') rec.stop();
+        await Promise.race([this.recorderStopped, new Promise((r) => setTimeout(r, 1500))]);
+        const blob = new Blob(this.chunks, { type: rec.mimeType || 'audio/mp4' });
+        const t0 = performance.now();
+        const bytes = await blob.arrayBuffer();
+        const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const decoder = ac && ac.state !== 'closed' ? ac : new Ctor();
+        const buf = await decoder.decodeAudioData(bytes);
+        if (decoder !== ac) void decoder.close().catch(() => undefined);
+        const samples = new Float32Array(buf.getChannelData(0));
+        if (id !== this.id) return;
+        const r = await new Promise<{ text: string; ms: number; gain: number }>((resolve) => {
+          this.fileWaiters.set(id, resolve);
+          this.post({ type: 'file', id, sampleRate: buf.sampleRate, samples }, [samples.buffer]);
+        });
+        recText = r.text.toLowerCase();
+        log('speech', `Recording: ${(blob.size / 1024).toFixed(0)} KB ${rec.mimeType || ''}, ${buf.duration.toFixed(1)} s at ${buf.sampleRate} Hz, checked in ${Math.round(performance.now() - t0)} ms (engine ${r.ms} ms)${r.gain !== 1 ? `, made ${r.gain}× louder` : ''}`);
+      } catch (e) {
+        log('speech', `Could not check the recording (${e instanceof Error ? e.message : String(e)}): using the live result`);
+      }
+    }
+    if (id !== this.id) return;
+    this.release(why);
+    this.status = 'idle';
+    // v0.3.9.Test-2: both hearings are passed on (longer first), and the try counts if either
+    // matches. The live one can miss sound on some iPads; the recording one can miss a start.
+    const live = cleanText(this.liveText);
+    const recorded = cleanText(recText ?? '');
+    const alts = [...new Set([live, recorded].filter(Boolean))].sort((a, b) => b.length - a.length);
+    log('speech', `Live heard "${this.liveText}" · recording heard ${recText === null ? '(no recording)' : `"${recText}"`} → using ${alts.length ? alts.map((a) => `"${a}"`).join(' or ') : 'nothing'}`);
+    if (alts.length) this.h.final?.(alts);
+    this.h.end?.();
   }
 
   private onWorker(m: WorkerOut): void {
     if (m.type === 'log') { log('speech', m.message); return; }
     if (m.type === 'failed') { log('error', `Speech engine: ${m.message}`); return; }
     if (m.type === 'ready') return;
+    if (m.type === 'fileResult') { const w = this.fileWaiters.get(m.id); this.fileWaiters.delete(m.id); w?.(m); return; }
     if (m.id !== this.id || this.status === 'idle') return;
     const text = m.text.toLowerCase();
     if (m.type === 'partial') {
+      this.liveText = text;
       if (text) this.h.interim?.(text);
       return;
     }
-    // final
-    if (this.status !== 'finishing') this.closeMic(m.why === 'endpoint' ? 'student stopped talking' : 'stopped');
-    this.status = 'idle';
-    if (text) this.h.final?.([text]);
-    this.h.end?.();
+    // final from the live path: the student stopped talking, or the try was stopped
+    this.liveText = text;
+    void this.finishTry(m.id, m.why === 'endpoint' ? 'student stopped talking' : 'stopped');
   }
 }
 
@@ -215,17 +453,20 @@ export function hotwordLines(words: string[], tokensTxt: string): string {
 export interface SherpaBoot { engine: SherpaEngine; worker: Worker }
 
 /** Starts the worker with the model files and the lesson's words. Resolves when it can listen. */
-export function bootSherpa(baseUrl: string, files: Record<string, ArrayBuffer>, words: string[]): Promise<SherpaBoot> {
+export function bootSherpa(baseUrl: string, engineName: EngineName, files: Record<string, ArrayBuffer>, words: string[]): Promise<SherpaBoot> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./sherpaWorker.ts', import.meta.url), { type: 'classic' });
-    const tokens = new TextDecoder().decode(files['tokens.txt']!);
-    const hotwords = hotwordLines(words, tokens);
-    log('speech', `Boosting ${hotwords.split('\n').filter(Boolean).length} of ${words.length} lesson words`);
-    const engine = new SherpaEngine(worker);
+    let hotwords = '';
+    if (engineName === 'zipformer') {
+      const tokens = new TextDecoder().decode(files['tokens.txt']!);
+      hotwords = hotwordLines(words, tokens);
+      log('speech', `Boosting ${hotwords.split('\n').filter(Boolean).length} of ${words.length} lesson words`);
+    }
+    const engine = new SherpaEngine(worker, engineName);
     const onMsg = (e: MessageEvent<WorkerOut>) => {
       if (e.data.type === 'ready') {
         worker.removeEventListener('message', onMsg);
-        log('speech', `Speech engine ready in ${(e.data.ms / 1000).toFixed(1)} s (memory ${e.data.heapMb} MB)`);
+        log('speech', `Speech engine (${engineName}) ready in ${(e.data.ms / 1000).toFixed(1)} s (memory ${e.data.heapMb} MB)`);
         resolve({ engine, worker });
       } else if (e.data.type === 'failed') {
         worker.removeEventListener('message', onMsg);
@@ -235,7 +476,7 @@ export function bootSherpa(baseUrl: string, files: Record<string, ArrayBuffer>, 
     worker.addEventListener('message', onMsg);
     worker.onerror = (e) => { log('error', `Speech worker: ${e.message}`); reject(new Error(e.message || 'worker failed')); };
     const transfer = Object.values(files).filter((b) => b !== files['tokens.txt']);
-    const msg: WorkerIn = { type: 'init', baseUrl, files, hotwords };
+    const msg: WorkerIn = { type: 'init', engine: engineName, baseUrl, files, hotwords };
     worker.postMessage(msg, transfer);
   });
 }

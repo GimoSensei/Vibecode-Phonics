@@ -4,6 +4,9 @@ body { margin: 0; font-family: -apple-system, "Hiragino Sans", system-ui, sans-s
 .st { max-width: 1100px; margin: 0 auto; padding: env(safe-area-inset-top) 12px 24px; }
 .st-top { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; background: #f4f1ea; border-bottom: 1px solid #d9d2c3; }
 .st-title { font-weight: 700; font-size: 18px; }
+.st-engines { display: flex; gap: 6px; margin-left: auto; }
+.st-engines .st-btn { text-decoration: none; display: inline-flex; align-items: center; font-size: 14px; }
+.st-top { flex-wrap: wrap; }
 .st-title small { font-weight: 400; color: #5b6670; margin-left: 6px; }
 .st-btn { font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid #b9b2a3; background: #fff; color: inherit; min-height: 44px; }
 .st-btn.primary { background: #2c5aa0; border-color: #2c5aa0; color: #fff; }

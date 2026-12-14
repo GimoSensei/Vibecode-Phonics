@@ -1,25 +1,39 @@
 /**
  * v0.3.9.Test: gets the speech engine's files onto the iPad.
  *
- * The first visit downloads them (about 55 MB) with a progress bar and saves them in Safari's
+ * The first visit downloads them (about 56 MB, or 136 MB for Moonshine) with a progress bar and saves them in Safari's
  * Cache Storage. Later visits read them from the iPad, so they open quickly and work offline.
  * Safari may still clear the saved copy (low storage, or the site unused for 7 days); when that
  * happens the files are simply downloaded again.
  */
 import { log } from '../app/log';
+import type { EngineName } from './sherpaWorker';
 
 export const CACHE_NAME = 'baro-speech-sherpa-v1';
 
 export interface ModelFile { name: string; path: string; bytes: number }
 
+const WASM_FILE: ModelFile = { name: 'sherpa-onnx-wasm-main-asr.wasm', path: 'sherpa-onnx-wasm-main-asr.wasm', bytes: 11_840_286 };
+
 /** Sizes are used for the progress bar when the server does not say how big a file is. */
-export const MODEL_FILES: ModelFile[] = [
-  { name: 'sherpa-onnx-wasm-main-asr.wasm', path: 'sherpa-onnx-wasm-main-asr.wasm', bytes: 11_840_286 },
-  { name: 'encoder.int8.onnx', path: 'model/encoder.int8.onnx', bytes: 42_845_182 },
-  { name: 'decoder.int8.onnx', path: 'model/decoder.int8.onnx', bytes: 539_499 },
-  { name: 'joiner.int8.onnx', path: 'model/joiner.int8.onnx', bytes: 259_572 },
-  { name: 'tokens.txt', path: 'model/tokens.txt', bytes: 5_048 },
-];
+export const MODEL_FILES: Record<EngineName, ModelFile[]> = {
+  zipformer: [
+    WASM_FILE,
+    { name: 'encoder.int8.onnx', path: 'model/encoder.int8.onnx', bytes: 42_845_182 },
+    { name: 'decoder.int8.onnx', path: 'model/decoder.int8.onnx', bytes: 539_499 },
+    { name: 'joiner.int8.onnx', path: 'model/joiner.int8.onnx', bytes: 259_572 },
+    { name: 'tokens.txt', path: 'model/tokens.txt', bytes: 5_048 },
+  ],
+  // v0.3.9.Test-2: Moonshine tiny (Useful Sensors, MIT licence), made for short clips
+  moonshine: [
+    WASM_FILE,
+    { name: 'preprocess.onnx', path: 'moonshine/preprocess.onnx', bytes: 6_800_738 },
+    { name: 'encode.int8.onnx', path: 'moonshine/encode.int8.onnx', bytes: 18_249_187 },
+    { name: 'uncached_decode.int8.onnx', path: 'moonshine/uncached_decode.int8.onnx', bytes: 53_216_096 },
+    { name: 'cached_decode.int8.onnx', path: 'moonshine/cached_decode.int8.onnx', bytes: 45_264_830 },
+    { name: 'tokens.txt', path: 'moonshine/tokens.txt', bytes: 436_688 },
+  ],
+};
 
 export interface Progress { loaded: number; total: number; fromDevice: boolean }
 
@@ -53,15 +67,16 @@ async function download(url: string, expected: number, onBytes: (n: number) => v
  * Returns every file as bytes. `baseUrl` is the folder holding the engine (ends in "/").
  * The engine script itself (the small .js files) is left to the browser's normal cache.
  */
-export async function loadModelFiles(baseUrl: string, onProgress: (p: Progress) => void): Promise<Record<string, ArrayBuffer>> {
+export async function loadModelFiles(baseUrl: string, engine: EngineName, onProgress: (p: Progress) => void): Promise<Record<string, ArrayBuffer>> {
+  const files = MODEL_FILES[engine];
   const t0 = performance.now();
   const cache = await openCache();
   if (!cache) log('app', 'Cache Storage is not available here: the engine will be downloaded on every visit');
-  const total = MODEL_FILES.reduce((s, f) => s + f.bytes, 0);
+  const total = files.reduce((s, f) => s + f.bytes, 0);
   let loaded = 0;
   let fromDevice = true;
   const out: Record<string, ArrayBuffer> = {};
-  for (const f of MODEL_FILES) {
+  for (const f of files) {
     const url = new URL(f.path, baseUrl).href;
     let res = cache ? await cache.match(url) : undefined;
     if (res) {
@@ -88,10 +103,10 @@ export async function loadModelFiles(baseUrl: string, onProgress: (p: Progress) 
 }
 
 /** True when every file is already saved on this device. */
-export async function modelIsSaved(baseUrl: string): Promise<boolean> {
+export async function modelIsSaved(baseUrl: string, engine: EngineName): Promise<boolean> {
   const cache = await openCache();
   if (!cache) return false;
-  for (const f of MODEL_FILES) if (!(await cache.match(new URL(f.path, baseUrl).href))) return false;
+  for (const f of MODEL_FILES[engine]) if (!(await cache.match(new URL(f.path, baseUrl).href))) return false;
   return true;
 }
 
