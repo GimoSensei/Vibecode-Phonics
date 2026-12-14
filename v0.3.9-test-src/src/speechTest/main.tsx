@@ -21,7 +21,7 @@ import type { EngineName } from '../speech/sherpaWorker';
 import { deleteSavedModel, loadModelFiles, logStorage, modelIsSaved, type Progress } from '../speech/modelStore';
 import './speechTest.css';
 
-const VERSION = 'v0.3.9.Test-2';
+const VERSION = 'v0.3.9.Test-3';
 const PROGRESS_KEY = 'baro.speechtest.progress';
 
 interface Word { word: string; jp: string; tolerances?: string[]; art?: string }
@@ -124,11 +124,32 @@ function App() {
   const [active, setActive] = useState<string | null>(null);
   const [live, setLive] = useState<{ text: string; secs: number; listening: boolean }>({ text: '', secs: 0, listening: false });
   const [confirmReset, setConfirmReset] = useState(false);
+  /** v0.3.9.Test-2: the cue for the student (wait / speak now / checking / the mark) */
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [last, setLast] = useState<{ word: string; pass: boolean; heard: string } | null>(null);
   const attempt = useRef<ListenAttempt | null>(null);
+  const lastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // the engine tells us when the mic is really listening, and how loud the sound is
+  useEffect(() => {
+    if (es.kind !== 'ready' || !engine) return;
+    engine.onPhase = (ph) => {
+      if (ph === 'listening') log('app', 'Cue shown: いま はなして！ / Speak now!');
+      setPhase(ph === 'idle' ? 'idle' : ph);
+    };
+    engine.onLevel = (level) => levelStore.set({ level });
+    return () => { if (engine) { engine.onPhase = undefined; engine.onLevel = undefined; } };
+  }, [es.kind]);
 
   useEffect(() => { saveResults(results); }, [results]);
 
   const cancelTry = () => { attempt.current?.cancel(); attempt.current = null; setActive(null); };
+
+  const showLast = (r: { word: string; pass: boolean; heard: string }) => {
+    setLast(r);
+    clearTimeout(lastTimer.current);
+    lastTimer.current = setTimeout(() => setLast(null), 4000);
+  };
 
   const tap = (w: Word) => {
     if (!engine) return;
@@ -136,6 +157,9 @@ function App() {
     if (active === w.word && attempt.current) { log('speech', `Tapped "${w.word}" again: checking now`); engine.stop(); return; }
     attempt.current?.cancel();
     log('speech', `Try "${w.word}"`);
+    clearTimeout(lastTimer.current);
+    setLast(null);
+    levelStore.set({ level: 0 });
     setActive(w.word);
     setLive({ text: '', secs: 10, listening: false });
     const a = new ListenAttempt({
@@ -152,10 +176,13 @@ function App() {
         if (o.kind === 'heard') {
           const r = scoreWord({ word: w.word, tolerances: w.tolerances }, o.alternatives, lexicon);
           log('speech', `Marked "${w.word}": ${r.pass ? 'correct' : 'not yet'} (heard "${r.heard}")`);
+          showLast({ word: w.word, pass: r.pass, heard: r.heard });
           setResults((prev) => ({ ...prev, [w.word]: { pass: r.pass || !!prev[w.word]?.pass, heard: r.heard, tries: (prev[w.word]?.tries ?? 0) + 1 } }));
         } else if (o.kind === 'no-speech') {
+          showLast({ word: w.word, pass: false, heard: '' });
           setResults((prev) => ({ ...prev, [w.word]: { pass: !!prev[w.word]?.pass, heard: '', tries: (prev[w.word]?.tries ?? 0) + 1 } }));
         } else if (o.kind === 'error') {
+          showLast({ word: w.word, pass: false, heard: '' });
           setResults((prev) => ({ ...prev, [w.word]: { pass: !!prev[w.word]?.pass, heard: `⚠️ ${o.code}`, tries: (prev[w.word]?.tries ?? 0) + 1 } }));
         }
       },
@@ -199,14 +226,14 @@ function App() {
             const isActive = active === w.word;
             return (
               <button type="button" key={w.word} disabled={es.kind !== 'ready'}
-                class={`st-card ${isActive ? 'active' : ''} ${r?.pass ? 'pass' : r ? 'miss' : ''}`}
+                class={`st-card ${isActive ? `active cue-${phase}` : ''} ${r?.pass ? 'pass' : r ? 'miss' : ''}`}
                 onClick={() => tap(w)}>
                 <span class="st-art">{w.art}</span>
                 <span class="st-word">{w.word}</span>
                 <span class="st-jp">{stripRuby(w.jp)}</span>
                 <span class="st-heard">
                   {isActive
-                    ? (live.listening ? `🎤 ${live.text || 'Listening… / どうぞ'}` : '🎤 Opening mic…')
+                    ? <CardCue phase={phase} text={live.text} />
                     : r ? `${r.pass ? '⭕' : '🔁'} ${r.heard ? `“${r.heard}”` : 'nothing heard'} · ${r.tries}×` : ''}
                 </span>
               </button>
@@ -216,6 +243,55 @@ function App() {
       </section>
 
       <Logs />
+
+      <CueBar phase={active ? phase : 'idle'} word={active} last={last} />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- the cue */
+
+type Phase = 'idle' | 'opening' | 'listening' | 'checking';
+const levelStore = createStore<{ level: number }>({ level: 0 });
+
+/** Short words for the card itself. */
+function CardCue({ phase, text }: { phase: Phase; text: string }) {
+  if (phase === 'listening') return <span class="cue-now">🗣️ いま はなして！{text ? ` “${text}”` : ''}</span>;
+  if (phase === 'checking') return <span>⏳ チェックちゅう…</span>;
+  return <span>✋ まってね…</span>;
+}
+
+/**
+ * A big bar at the bottom of the screen, so the student always sees what to do:
+ * grey "wait", then green "speak now" (only once the mic really hears), then blue "checking".
+ */
+function CueBar({ phase, word, last }: { phase: Phase; word: string | null; last: { word: string; pass: boolean; heard: string } | null }) {
+  const level = useStore(levelStore, (s) => s.level);
+  if (phase === 'idle' || !word) {
+    if (!last) return null;
+    return (
+      <div class={`st-cue ${last.pass ? 'cue-pass' : 'cue-miss'}`} role="status" aria-live="polite">
+        <div class="cue-big">{last.pass ? '⭕ できた！' : '🔁 もう一回'}</div>
+        <div class="cue-small">{last.pass ? 'Great!' : 'Try again'} · {last.word}{last.heard ? ` (“${last.heard}”)` : ''}</div>
+      </div>
+    );
+  }
+  const hearing = phase === 'listening' && level > 0.05;
+  return (
+    <div class={`st-cue cue-${phase}`} role="status" aria-live="assertive">
+      {phase === 'opening' && <>
+        <div class="cue-big">✋ まってね…</div>
+        <div class="cue-small">Wait… マイクを じゅんびしているよ</div>
+      </>}
+      {phase === 'listening' && <>
+        <div class="cue-big">{hearing ? '👂 きいているよ…' : '🗣️ いま はなして！'}</div>
+        <div class="cue-small">{hearing ? 'I can hear you…' : 'Speak now!'} · <b>{word}</b></div>
+        <div class="cue-meter" aria-hidden="true"><div style={{ width: `${Math.min(100, Math.round(level * 250))}%` }} /></div>
+      </>}
+      {phase === 'checking' && <>
+        <div class="cue-big">⏳ チェックちゅう…</div>
+        <div class="cue-small">Checking…</div>
+      </>}
     </div>
   );
 }
