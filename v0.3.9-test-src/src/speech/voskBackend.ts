@@ -6,14 +6,25 @@
  * words plus "[unk]" (anything else), so it picks one of the lesson's words or says
  * "not a lesson word".
  *
- * vosk-browser saves the unpacked model in the iPad's IndexedDB (database "/vosk") after the
- * first download, so later visits start without downloading it again.
+ * v0.3.9.Test-5: vosk-browser kept the unpacked model in IndexedDB, which never answered on the
+ * iPad, so the engine waited forever. It now uses a patched copy (scripts/patch-vosk.mjs) that
+ * unpacks the model in memory and reads the archive from Cache Storage, where the page saves it
+ * first (like the other engines). Every loading step is logged, and loading gives up after
+ * 2 minutes with a message instead of waiting forever.
  */
 import type { Model, KaldiRecognizer } from 'vosk-browser/dist/model';
 import type { WorkerIn, WorkerOut } from './sherpaWorker';
 import { UNKNOWN_SOUND as UNKNOWN } from './sherpaEngine';
 
 type Listener = (e: MessageEvent<WorkerOut>) => void;
+
+const LOAD_LIMIT_MS = 120_000;
+
+/** Ends Vosk's worker for sure (model.terminate() only asks it to stop, and a stuck worker can't). */
+function stopWorker(model: Model): void {
+  const worker = (model as unknown as { worker?: Worker }).worker;
+  try { if (worker) worker.terminate(); else model.terminate(); } catch { /* ignore */ }
+}
 
 
 // "[unk] [unk]" (several unknown sounds in a row) reads as one "not a lesson word"
@@ -30,15 +41,29 @@ export class VoskBackend {
 
   private constructor(private readonly model: Model, private readonly grammar: string) {}
 
-  /** Stops Vosk's background worker (it lets go of the saved copy, so it can be deleted). */
-  close(): void {
-    try { this.model.terminate(); } catch { /* ignore */ }
-  }
+  /** Stops Vosk's background worker. */
+  close(): void { stopWorker(this.model); }
 
-  /** Loads vosk-browser and the model (downloaded once, then read from the iPad). */
-  static async create(modelUrl: string, words: string[]): Promise<VoskBackend> {
-    const Vosk = await import('vosk-browser');
-    const model = await Vosk.createModel(modelUrl, -1);
+  /**
+   * Starts Vosk's worker and loads the model. `onStep` gets each step the worker reports.
+   * The model archive should already be in Cache Storage (see saveArchive in modelStore).
+   */
+  static async create(modelUrl: string, words: string[], onStep: (step: string) => void): Promise<VoskBackend> {
+    const Vosk = await import('../vendor/vosk-browser-baro.js');
+    onStep('Vosk library loaded; starting its worker');
+    const model = new Vosk.Model(modelUrl, -1);
+    const on = model.on.bind(model) as unknown as (event: string, fn: (m: Record<string, unknown>) => void) => void;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Vosk did not finish loading within 2 minutes')), LOAD_LIMIT_MS);
+        on('baro-log', (m) => onStep(String(m.message)));
+        on('load', (m) => { clearTimeout(timer); if (m.result) resolve(); else reject(new Error('Vosk could not load the model')); });
+        on('error', (m) => { clearTimeout(timer); reject(new Error(`Vosk could not unpack or load the model${m.error ? ` (${String(m.error)})` : ''}`)); });
+      });
+    } catch (e) {
+      stopWorker(model);
+      throw e;
+    }
     const grammar = JSON.stringify([...new Set(words.map((w) => w.toLowerCase().trim()))].concat('[unk]'));
     return new VoskBackend(model, grammar);
   }
@@ -145,12 +170,3 @@ export class VoskBackend {
     this.emit({ type: 'fileResult', id, text, ms: Math.round(performance.now() - t0), gain: 1 });
   }
 }
-
-/** True when vosk-browser has already saved a model on this device. */
-export async function voskIsSaved(): Promise<boolean> {
-  try {
-    const dbs = await (indexedDB as IDBFactory & { databases?: () => Promise<{ name?: string }[]> }).databases?.();
-    return !!dbs?.some((d) => d.name === '/vosk');
-  } catch { return false; }
-}
-

@@ -110,18 +110,64 @@ export async function modelIsSaved(baseUrl: string, engine: SherpaEngineName): P
   return true;
 }
 
+/* --------------------------------------------- v0.3.9.Test-5: Vosk's model */
+
+/** Size of vosk/vosk-model-small-en-us-0.15.tar.gz, for the progress bar. */
+export const VOSK_ARCHIVE_BYTES = 41_205_332;
+
+/** Gives up waiting after `ms`: some storage calls on the iPad can wait forever. */
+function settleWithin<T>(p: Promise<T>, ms: number, fallback: T, what: string): Promise<T> {
+  return new Promise<T>((resolve) => {
+    const timer = setTimeout(() => { log('app', `${what} did not answer within ${ms / 1000} s; carrying on`); resolve(fallback); }, ms);
+    p.then((v) => { clearTimeout(timer); resolve(v); }, () => { clearTimeout(timer); resolve(fallback); });
+  });
+}
+
+/** True when the Vosk model archive is saved in Cache Storage. Never waits more than 3 s. */
+export async function archiveIsSaved(url: string): Promise<boolean> {
+  return settleWithin((async () => {
+    const cache = await openCache();
+    return !!cache && !!(await cache.match(url));
+  })(), 3000, false, 'The check for a saved copy');
+}
+
+/**
+ * Makes sure the Vosk model archive is in Cache Storage, downloading it with a progress bar if
+ * it is not. Vosk's own worker then reads it from there. Returns true if it was already saved.
+ */
+export async function saveArchive(url: string, bytes: number, onProgress: (p: Progress) => void): Promise<boolean> {
+  const t0 = performance.now();
+  const cache = await settleWithin(openCache(), 5000, null, 'Opening Cache Storage');
+  if (cache && await settleWithin(cache.match(url).then((r) => !!r), 5000, false, 'Reading Cache Storage')) {
+    onProgress({ loaded: bytes, total: bytes, fromDevice: true });
+    return true;
+  }
+  if (!cache) {
+    log('app', 'Cache Storage is not available here: Vosk will download the model itself on every visit');
+    return false;
+  }
+  let loaded = 0;
+  const res = await download(url, bytes, (n) => { loaded += n; onProgress({ loaded: Math.min(loaded, bytes), total: bytes, fromDevice: false }); });
+  try {
+    await cache.put(url, res);
+    log('app', `Vosk model downloaded in ${((performance.now() - t0) / 1000).toFixed(1)} s (${mb(bytes)}) and saved on this iPad`);
+  } catch (e) {
+    log('app', `Could not save the Vosk model on this iPad: ${String(e)}`);
+  }
+  return false;
+}
+
+/** Removes one saved file (a damaged download), so the next try downloads it again. */
+export async function forgetSaved(url: string): Promise<void> {
+  await settleWithin((async () => { const cache = await openCache(); await cache?.delete(url); })(), 3000, undefined, 'Removing the saved copy');
+}
+
 /** Deletes the saved copy, so the next visit downloads it again (for testing). */
 export async function deleteSavedModel(): Promise<void> {
   try { await caches.delete(CACHE_NAME); log('app', 'Saved speech engine files deleted from this iPad'); } catch { /* ignore */ }
-  // Vosk keeps its own copy in IndexedDB. Wait until it is really gone, so the reload that
-  // follows does not find it again (stop the Vosk engine first, or the deletion has to wait).
-  await new Promise<void>((resolve) => {
-    try {
-      const req = indexedDB.deleteDatabase('/vosk');
-      const timer = setTimeout(resolve, 3000);
-      req.onsuccess = req.onerror = () => { clearTimeout(timer); resolve(); };
-    } catch { resolve(); }
-  });
+  // v0.3.9.Test-4 kept Vosk's model in IndexedDB; remove that old copy too. Not waited for,
+  // because IndexedDB on the iPad may never answer.
+  try { indexedDB.deleteDatabase('/vosk'); } catch { /* ignore */ }
 }
 
 /** Logs how much space Safari allows and asks it to keep the files (Safari decides by itself). */
