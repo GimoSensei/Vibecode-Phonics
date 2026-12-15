@@ -2,7 +2,9 @@ Files in this folder and assets/vosk-*.js
 
 - vosk-model-small-en-us-0.15.tar.gz: Vosk small US English model, Copyright 2020 Alpha Cephei Inc, Apache License 2.0. https://alphacephei.com/vosk/models
   Repacked from the original zip as .tar.gz (the format vosk-browser reads). The model files are unchanged.
-- assets/vosk-*.js: vosk-browser 0.0.8 (https://github.com/ccoreilly/vosk-browser), Apache License 2.0. Built on Vosk / Kaldi (Apache License 2.0).
+- assets/vosk-browser-baro-*.js: vosk-browser 0.0.8 (https://github.com/ccoreilly/vosk-browser), Apache License 2.0. Built on Vosk / Kaldi (Apache License 2.0).
+  Modified for this test page (v0.3.9.Test-5, see ../../v0.3.9-test-src/scripts/patch-vosk.mjs): the model is kept in memory instead of
+  IndexedDB, the model archive is read from Cache Storage first, and loading steps are reported to the page.
 
 The Apache License 2.0 text follows.
 

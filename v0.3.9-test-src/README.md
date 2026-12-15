@@ -13,6 +13,7 @@ New (speech only):
 - `src/speech/sherpaWorker.ts`: runs the recogniser in a background worker.
 - `src/speech/modelStore.ts`: downloads the engine once (about 56 MB), saves it in Cache Storage, and logs storage quota and `persist()`.
 - `src/speech/voskBackend.ts`: the Vosk engine (Test-4), speaking the same messages as the worker so the mic, recording and cue code is shared.
+- `scripts/patch-vosk.mjs` (Test-5): makes `src/vendor/vosk-browser-baro.js`, a copy of vosk-browser that does not use IndexedDB.
 - `src/speechTest/*`: the test page.
 - `src/speech/types.ts`: one change: `kind` can be `'sherpa'`.
 
@@ -22,7 +23,8 @@ Reused unchanged from v0.3.9: `ListenAttempt` (src/speech/attempt.ts), `scoreWor
 
 Copy these files over the v0.3.9 source tree, then:
 
-    npm install --save-dev vosk-browser@0.0.8     # Test-4 only
+    npm install --save-dev vosk-browser@0.0.8     # Test-4 and later
+    node scripts/patch-vosk.mjs                   # Test-5: writes src/vendor/vosk-browser-baro.js
     npx vite build -c vite.speechtest.config.ts   # output: dist-speech-test/
 
 `public-speech-test/sherpa/` and `public-speech-test/vosk/` hold the engine files listed below (not repeated here, see `../v0.3.9-test/sherpa/` and `../v0.3.9-test/vosk/`).
@@ -44,9 +46,17 @@ Copy these files over the v0.3.9 source tree, then:
 
 - `?engine=vosk`, or the Vosk button at the top. Vosk (Kaldi) is told only the lesson's 18 words plus "[unk]" (anything else), so it always answers with a lesson word or "not a lesson word".
 - Because it can only pick from the list, it does not invent half-words like "mburber". The other side: anything that is not a lesson word comes out as "not a lesson word", and a sound before the word ("um… pizza", but also "I like pizza") comes out as "not a lesson word pizza". That counts as a pass, the same way the main app already accepts one "uh" or "um" before the word.
-- First visit downloads the model (41 MB) and the Vosk library (5.6 MB). Vosk unpacks the model and keeps it in the iPad's IndexedDB (database "/vosk"); later visits start in about a second without downloading it.
+- First visit downloads the model (41 MB) and the Vosk library (5.6 MB). Vosk unpacks the model and keeps it in the iPad's IndexedDB (database "/vosk"); later visits start in about a second without downloading it. (Changed in Test-5: see below.)
 - "Delete saved engine + reload" now also stops Vosk and deletes its saved copy.
 - Headless Chrome with a fake mic (TTS voice): 18 of 18 lesson words passed, a wrong word ("pizza" on the Hamburger card) was marked wrong, and a sentence that is not a lesson word came out as "not a lesson word".
+
+## v0.3.9.Test-5 (fix: Vosk stuck on "checking" on the iPad)
+
+- Cause: Test-4 asked IndexedDB (a storage area in Safari) whether Vosk was already saved, and vosk-browser itself kept the unpacked model there. On the iPad IndexedDB never answered, so the page waited on "Checking…" forever and the download never started. The same thing happens in Chrome when IndexedDB is made to hang, so the cause is confirmed there; the iPad's own log wasn't available.
+- Fix: Vosk no longer uses IndexedDB at all. The page saves the model archive in Cache Storage with a progress bar, as the other two engines do (and those already load on the iPad). vosk-browser is patched (`scripts/patch-vosk.mjs`) to read the archive from there and unpack it in memory.
+- Nothing waits forever any more: storage checks give up after 3 to 5 seconds, and loading Vosk gives up after 2 minutes with a message and a "Try again" button. A damaged saved copy is removed, so "Try again" downloads a fresh one.
+- The log shows each loading step with its time: worker started, reading the saved copy, unpacking, loading the model.
+- Tests in Chrome with a fake mic: with IndexedDB made to hang, Test-4 stayed on "Checking…" past 60 s and never downloaded; Test-5 was ready in 2.5 s and in 1.9 s after a reload, downloaded the model only once, and created no IndexedDB data. A missing file and a damaged file both showed an error instead of waiting. Lesson words, the speak-now cue and the Standard engine still work.
 
 ## Engine and model
 

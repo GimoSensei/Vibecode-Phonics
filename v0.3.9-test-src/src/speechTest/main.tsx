@@ -17,12 +17,12 @@ import { clearLog, formatLine, installErrorLogging, log, logStore, logText, flus
 import { useStore, createStore } from '../state/createStore';
 import { stripRuby } from '../i18n/furigana';
 import { bootSherpa, SherpaEngine } from '../speech/sherpaEngine';
-import { VoskBackend, voskIsSaved } from '../speech/voskBackend';
+import { VoskBackend } from '../speech/voskBackend';
 import type { EngineName } from '../speech/sherpaWorker';
-import { deleteSavedModel, loadModelFiles, logStorage, modelIsSaved, type Progress } from '../speech/modelStore';
+import { archiveIsSaved, deleteSavedModel, forgetSaved, loadModelFiles, logStorage, modelIsSaved, saveArchive, VOSK_ARCHIVE_BYTES, type Progress } from '../speech/modelStore';
 import './speechTest.css';
 
-const VERSION = 'v0.3.9.Test-4';
+const VERSION = 'v0.3.9.Test-5';
 const PROGRESS_KEY = 'baro.speechtest.progress';
 
 interface Word { word: string; jp: string; tolerances?: string[]; art?: string }
@@ -80,11 +80,31 @@ let engine: SherpaEngine | null = null;
 let voskBackend: VoskBackend | null = null;
 
 async function startVosk(): Promise<void> {
-  const saved = await voskIsSaved();
+  // v0.3.9.Test-5: the model archive is saved in Cache Storage like the other engines (Test-4
+  // relied on IndexedDB, which never answered on the iPad and left the page on "checking").
+  const saved = await archiveIsSaved(VOSK_MODEL_URL);
   log('app', saved ? 'Vosk model found on this iPad' : 'Vosk model not on this iPad yet: downloading (about 41 MB)');
-  engineStore.set({ s: { kind: 'loading', progress: null, step: saved ? 'Reading Vosk from this iPad…' : 'Downloading and unpacking Vosk (about 41 MB, first time only)…' } });
+  let last = 0;
+  await saveArchive(VOSK_MODEL_URL, VOSK_ARCHIVE_BYTES, (p) => {
+    const now = performance.now();
+    if (now - last < 150 && p.loaded < p.total) return;
+    last = now;
+    engineStore.set({ s: { kind: 'loading', progress: p, step: p.fromDevice ? 'Reading from this iPad…' : 'Downloading…' } });
+  });
+  engineStore.set({ s: { kind: 'loading', progress: null, step: 'Loading the Vosk program (5.6 MB)…' } });
   const t0 = performance.now();
-  const backend = await VoskBackend.create(VOSK_MODEL_URL, LESSON.words.map((w) => w.word));
+  let backend: VoskBackend;
+  try {
+    backend = await VoskBackend.create(VOSK_MODEL_URL, LESSON.words.map((w) => w.word), (step) => {
+      log('speech', `Vosk: ${step} (${((performance.now() - t0) / 1000).toFixed(1)} s)`);
+      engineStore.set({ s: { kind: 'loading', progress: null, step: `${step}…` } });
+    });
+  } catch (e) {
+    // the saved copy may be damaged: remove it, so "Try again" downloads a fresh one
+    await forgetSaved(VOSK_MODEL_URL);
+    log('app', 'Removed the saved Vosk model; trying again will download it fresh');
+    throw e;
+  }
   voskBackend = backend;
   log('speech', `Speech engine (vosk) ready in ${((performance.now() - t0) / 1000).toFixed(1)} s, listening only for the ${LESSON.words.length} lesson words`);
   engine = new SherpaEngine(backend, 'vosk');
