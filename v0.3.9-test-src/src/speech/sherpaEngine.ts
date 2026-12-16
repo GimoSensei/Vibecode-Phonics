@@ -289,13 +289,15 @@ export class SherpaEngine implements SpeechEngine {
     this.samplesSent += data.length;
     if (!this.firstSoundAt) this.firstSoundAt = performance.now();
     this.beginOnce(id, `${this.path === 'worklet' ? 'worklet' : 'script processor'}, ${this.zeroBuffers} silent blocks skipped`);
-    if (this.engineName === 'moonshine') this.checkTalking(id, rate, data);
+    if (this.engineName === 'moonshine' || this.engineName === 'vosk') this.checkTalking(id, rate, data);
     this.post({ type: 'audio', id, sampleRate: rate, samples: data }, [data.buffer]);
   }
 
   /**
-   * Notices when the student has finished: loud blocks, then 0.9 s quieter than that. Only used
-   * with Moonshine, which can't tell us while it listens (the streaming model does it itself).
+   * Notices when the student has finished: loud blocks, then 0.9 s quieter than that. Used with
+   * Moonshine, which can't tell us while it listens (the streaming model does it itself).
+   * v0.3.9.Test-6: also with Vosk, after 1.5 s of quiet. Vosk ends a try by itself only when it
+   * heard a lesson word; when it heard only an unclear sound it waits 5 s, which felt stuck.
    */
   private checkTalking(id: number, rate: number, data: Float32Array): void {
     let sum = 0;
@@ -312,7 +314,7 @@ export class SherpaEngine implements SpeechEngine {
       if (v.speechBlocks >= 2 && !v.spoke) { v.spoke = true; log('mic', `Talking heard (level ${(rms * 100).toFixed(1)}%, room ${(v.floor * 100).toFixed(2)}%)`); }
     } else if (v.spoke) {
       v.quietMs += ms;
-      if (v.quietMs >= 900) { log('mic', 'Student stopped talking'); this.stop(); }
+      if (v.quietMs >= (this.engineName === 'vosk' ? 1500 : 900)) { log('mic', 'Student stopped talking'); this.stop(); }
     } else if (v.blocks * ms > 6000) {
       log('mic', 'Nothing loud heard for 6 s');
       this.stop();

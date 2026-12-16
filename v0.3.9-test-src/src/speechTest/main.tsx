@@ -18,11 +18,12 @@ import { useStore, createStore } from '../state/createStore';
 import { stripRuby } from '../i18n/furigana';
 import { bootSherpa, SherpaEngine } from '../speech/sherpaEngine';
 import { VoskBackend } from '../speech/voskBackend';
+import { judgeVosk, type Judged, type Marking } from '../speech/voskJudge';
 import type { EngineName } from '../speech/sherpaWorker';
 import { archiveIsSaved, deleteSavedModel, forgetSaved, loadModelFiles, logStorage, modelIsSaved, saveArchive, VOSK_ARCHIVE_BYTES, type Progress } from '../speech/modelStore';
 import './speechTest.css';
 
-const VERSION = 'v0.3.9.Test-5';
+const VERSION = 'v0.3.9.Test-6';
 const PROGRESS_KEY = 'baro.speechtest.progress';
 
 interface Word { word: string; jp: string; tolerances?: string[]; art?: string }
@@ -50,6 +51,16 @@ const ENGINE: EngineName = asked === 'moonshine' || asked === 'vosk' ? asked : '
 const ENGINE_LABEL: Record<EngineName, string> = { zipformer: 'Standard (56 MB)', moonshine: 'Moonshine (136 MB)', vosk: 'Vosk (47 MB)' };
 /** v0.3.9.Test-4: Vosk's model, packed as vosk-browser expects (unchanged vosk-model-small-en-us-0.15) */
 const VOSK_MODEL_URL = new URL('./vosk/vosk-model-small-en-us-0.15.tar.gz', document.baseURI).href;
+
+/** v0.3.9.Test-6: how Vosk's hearing is marked. Kind is the default; ?marking=strict is Test-5's marking. */
+const MARKING: Marking = new URLSearchParams(location.search).get('marking') === 'strict' ? 'strict' : 'kind';
+const MARKING_LABEL: Record<Marking, string> = { kind: 'やさしい Kind', strict: 'きびしい Strict' };
+
+function markingUrl(m: Marking): string {
+  const u = new URL(location.href);
+  if (m === 'kind') u.searchParams.delete('marking'); else u.searchParams.set('marking', m);
+  return u.href;
+}
 
 function engineUrl(e: EngineName): string {
   const u = new URL(location.href);
@@ -95,7 +106,8 @@ async function startVosk(): Promise<void> {
   const t0 = performance.now();
   let backend: VoskBackend;
   try {
-    backend = await VoskBackend.create(VOSK_MODEL_URL, LESSON.words.map((w) => w.word), (step) => {
+    // the lesson's words and their tolerated forms ("noodle" for "Noodles"), so Vosk can hear them
+    backend = await VoskBackend.create(VOSK_MODEL_URL, LESSON.words.flatMap((w) => [w.word, ...(w.tolerances ?? [])]), (step) => {
       log('speech', `Vosk: ${step} (${((performance.now() - t0) / 1000).toFixed(1)} s)`);
       engineStore.set({ s: { kind: 'loading', progress: null, step: `${step}…` } });
     });
@@ -106,6 +118,8 @@ async function startVosk(): Promise<void> {
     throw e;
   }
   voskBackend = backend;
+  backend.findClosest = MARKING === 'kind';
+  log('app', `Marking: ${MARKING_LABEL[MARKING]}`);
   log('speech', `Speech engine (vosk) ready in ${((performance.now() - t0) / 1000).toFixed(1)} s, listening only for the ${LESSON.words.length} lesson words`);
   engine = new SherpaEngine(backend, 'vosk');
   engineStore.set({ s: { kind: 'ready', fromDevice: saved } });
@@ -153,6 +167,7 @@ function diagnosticHeader(): string[] {
     `Memory hint: ${(navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 'n/a'} GB, cores ${navigator.hardwareConcurrency ?? '?'}`,
     `Lesson: grade 5 ${LESSON.phonics} (${LESSON.id})`,
     `Engine: ${ENGINE_LABEL[ENGINE]}`,
+    ...(ENGINE === 'vosk' ? [`Marking: ${MARKING_LABEL[MARKING]}`] : []),
   ];
 }
 
@@ -214,8 +229,11 @@ function App() {
         attempt.current = null;
         setActive(null);
         if (o.kind === 'heard') {
-          const r = scoreWord({ word: w.word, tolerances: w.tolerances }, o.alternatives, lexicon);
-          log('speech', `Marked "${w.word}": ${r.pass ? 'correct' : 'not yet'} (heard "${r.heard}")`);
+          const target = { word: w.word, tolerances: w.tolerances };
+          const r: Judged = ENGINE === 'vosk' && MARKING === 'kind'
+            ? judgeVosk(target, o.alternatives, voskBackend?.lastClosest ?? null, lexicon)
+            : scoreWord(target, o.alternatives, lexicon);
+          log('speech', `Marked "${w.word}": ${r.pass ? 'correct' : 'not yet'} (heard "${r.heard}")${r.how ? `: ${r.how}` : ''}`);
           showLast({ word: w.word, pass: r.pass, heard: r.heard });
           setResults((prev) => ({ ...prev, [w.word]: { pass: r.pass || !!prev[w.word]?.pass, heard: r.heard, tries: (prev[w.word]?.tries ?? 0) + 1 } }));
         } else if (o.kind === 'no-speech') {
@@ -250,6 +268,14 @@ function App() {
             <a key={e} class={`st-btn ${e === ENGINE ? 'primary' : ''}`} href={engineUrl(e)} aria-current={e === ENGINE ? 'page' : undefined}>{ENGINE_LABEL[e]}</a>
           ))}
         </nav>
+        {ENGINE === 'vosk' && (
+          <nav class="st-engines st-marking" aria-label="Marking">
+            <span class="st-marking-label">Marking 採点:</span>
+            {(['kind', 'strict'] as const).map((m) => (
+              <a key={m} class={`st-btn ${m === MARKING ? 'primary' : ''}`} href={markingUrl(m)} aria-current={m === MARKING ? 'page' : undefined}>{MARKING_LABEL[m]}</a>
+            ))}
+          </nav>
+        )}
         <button type="button" class={`st-btn ${confirmReset ? 'danger' : 'warn'}`} onClick={reset}>
           {confirmReset ? 'もう一度タップでリセット' : '🔄 Reset progress / リセット'}
         </button>
