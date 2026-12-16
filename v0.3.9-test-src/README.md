@@ -13,6 +13,8 @@ New (speech only):
 - `src/speech/sherpaWorker.ts`: runs the recogniser in a background worker.
 - `src/speech/modelStore.ts`: downloads the engine once (about 56 MB), saves it in Cache Storage, and logs storage quota and `persist()`.
 - `src/speech/voskBackend.ts`: the Vosk engine (Test-4), speaking the same messages as the worker so the mic, recording and cue code is shared.
+- `src/speech/voskJudge.ts` (Test-6): Kind marking for Vosk; tests in `tests/voskJudge.test.ts`.
+- `src/speech/talkingPart.ts` (Test-6): trims a recording to the talking part (moved out of the worker so Vosk can use it too).
 - `scripts/patch-vosk.mjs` (Test-5): makes `src/vendor/vosk-browser-baro.js`, a copy of vosk-browser that does not use IndexedDB.
 - `src/speechTest/*`: the test page.
 - `src/speech/types.ts`: one change: `kind` can be `'sherpa'`.
@@ -57,6 +59,41 @@ Copy these files over the v0.3.9 source tree, then:
 - Nothing waits forever any more: storage checks give up after 3 to 5 seconds, and loading Vosk gives up after 2 minutes with a message and a "Try again" button. A damaged saved copy is removed, so "Try again" downloads a fresh one.
 - The log shows each loading step with its time: worker started, reading the saved copy, unpacking, loading the model.
 - Tests in Chrome with a fake mic: with IndexedDB made to hang, Test-4 stayed on "Checking…" past 60 s and never downloaded; Test-5 was ready in 2.5 s and in 1.9 s after a reload, downloaded the model only once, and created no IndexedDB data. A missing file and a damaged file both showed an error instead of waiting. Lesson words, the speak-now cue and the Standard engine still work.
+
+## v0.3.9.Test-6 (kinder marking for Vosk)
+
+Dominic found Vosk worked but marked too strictly. Vosk is told the lesson's words plus "[unk]" (anything else), and with a Japanese accent it often decides the word sounds more like "anything else". New "Marking" buttons appear with Vosk: **やさしい Kind** (the default) and **きびしい Strict** (Test-5's marking, or `?marking=strict`).
+
+Kind marking (`src/speech/voskJudge.ts`) also accepts:
+- the word with unclear sounds around it ("um… hamburger", "hamburger [cough]");
+- most of a phrase, with an unclear sound in place of the rest ("[unk] fish" for "grilled fish");
+- "curry rice" for "curry and rice" (a joining "and" may be left out, as in カレーライス);
+- the closest lesson word: when Vosk heard only unclear sounds, the talking part of the recording is heard again without "[unk]", so Vosk has to pick a lesson word. It counts only if it picks this card's word.
+
+A different lesson word is never accepted. Also, for both markings:
+- the lesson's tolerated forms ("noodle" for "Noodles") are now in Vosk's word list, so Vosk can hear them;
+- an unclear sound before the word no longer ends the try at once: Vosk listens 1.5 s more for the word;
+- the try ends 1.5 s after the student stops talking. Before, Vosk waited about 5 s after a word it couldn't place, which felt stuck.
+
+### Checks
+
+In headless Chrome, each try played a TTS recording through a stand-in mic with quiet room noise. Kind and Strict were compared on the same 132 tries.
+
+| Recordings | Strict (Test-5) | Kind |
+|---|---|---|
+| Native voice, 18 words | 18 | 18 |
+| Mild Japanese accent, 20 | 16 | 20 |
+| Strong katakana accent, 20 | 7 | 12 |
+| "えーと" before the word / noise after it, 6 | 6 | 6 |
+| A different lesson word on the card, 36 (should fail) | 0 | 0 |
+| The Japanese word for the card (からあげ, ごはん, パン…), 8 (should fail) | 0 | 0 |
+| Non-lesson words on the card they sound most like, 32 (should fail; picked to be hard) | 5 | 9 |
+
+Notes on the checks:
+- The 4 extra wrong passes in Kind were "water" and "tomato" on Hamburger, "ham" on Jam, and なに on Noodles.
+- Both markings pass "burger", "cake", "soap" and "lice" as hamburger, steak, soup and rice. Vosk can only choose between the lesson's words.
+- The average try took 4.8 s in Kind and 4.5 s in Strict. Before this change, a try Vosk couldn't place took about 9 s.
+- The unit tests for the marking rules are in `tests/voskJudge.test.ts`. The whole suite passes: 230 tests.
 
 ## Engine and model
 
