@@ -25,7 +25,15 @@ function testLesson(): Plugin {
       };
       walk(data.grades);
       if (!found) throw new Error(`lesson ${LESSON_ID} not found`);
-      return `export default ${JSON.stringify(found)};`;
+      // v0.3.9.Test-7: look-alike words (rice / lice) for this lesson's words, made by
+      // scripts/make-rivals.py, so Vosk can tell them apart
+      const pairs = JSON.parse(readFileSync(new URL('./data/minimal_pairs.json', import.meta.url), 'utf8')) as Record<string, string[]>;
+      const lessonWords = (found as { words: { word: string; tolerances?: string[] }[] }).words
+        .flatMap((w) => [w.word, ...(w.tolerances ?? [])])
+        .flatMap((t) => t.toLowerCase().match(/[a-z']+/g) ?? []);
+      const rivals: Record<string, string[]> = {};
+      for (const t of new Set(lessonWords)) if (pairs[t]) rivals[t] = pairs[t]!;
+      return `export default ${JSON.stringify({ ...(found as object), rivals })};`;
     },
   };
 }

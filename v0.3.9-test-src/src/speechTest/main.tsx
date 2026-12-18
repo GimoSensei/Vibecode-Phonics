@@ -23,11 +23,12 @@ import type { EngineName } from '../speech/sherpaWorker';
 import { archiveIsSaved, deleteSavedModel, forgetSaved, loadModelFiles, logStorage, modelIsSaved, saveArchive, VOSK_ARCHIVE_BYTES, type Progress } from '../speech/modelStore';
 import './speechTest.css';
 
-const VERSION = 'v0.3.9.Test-6';
+const VERSION = 'v0.3.9.Test-7';
 const PROGRESS_KEY = 'baro.speechtest.progress';
 
 interface Word { word: string; jp: string; tolerances?: string[]; art?: string }
-interface Lesson { id: string; phonics: string; title: string; words: Word[] }
+/** rivals: v0.3.9.Test-7, look-alike words for each lesson word ("rice": ["lice"]) */
+interface Lesson { id: string; phonics: string; title: string; words: Word[]; rivals: Record<string, string[]> }
 const LESSON = lesson as Lesson;
 
 /**
@@ -90,6 +91,9 @@ const engineStore = createStore<{ s: EngineState }>({ s: { kind: 'checking' } })
 let engine: SherpaEngine | null = null;
 let voskBackend: VoskBackend | null = null;
 
+/** v0.3.9.Test-7: every look-alike word for this lesson (lice, flies, bled, ...) */
+const RIVALS = [...new Set(Object.values(LESSON.rivals ?? {}).flat())];
+
 async function startVosk(): Promise<void> {
   // v0.3.9.Test-5: the model archive is saved in Cache Storage like the other engines (Test-4
   // relied on IndexedDB, which never answered on the iPad and left the page on "checking").
@@ -107,7 +111,7 @@ async function startVosk(): Promise<void> {
   let backend: VoskBackend;
   try {
     // the lesson's words and their tolerated forms ("noodle" for "Noodles"), so Vosk can hear them
-    backend = await VoskBackend.create(VOSK_MODEL_URL, LESSON.words.flatMap((w) => [w.word, ...(w.tolerances ?? [])]), (step) => {
+    backend = await VoskBackend.create(VOSK_MODEL_URL, LESSON.words.flatMap((w) => [w.word, ...(w.tolerances ?? [])]), RIVALS, (step) => {
       log('speech', `Vosk: ${step} (${((performance.now() - t0) / 1000).toFixed(1)} s)`);
       engineStore.set({ s: { kind: 'loading', progress: null, step: `${step}…` } });
     });
@@ -119,6 +123,7 @@ async function startVosk(): Promise<void> {
   }
   voskBackend = backend;
   backend.findClosest = MARKING === 'kind';
+  log('app', `Vosk also listens for ${RIVALS.length} look-alike words, so they can't pass: ${Object.entries(LESSON.rivals ?? {}).map(([w, r]) => `${w} → ${r.join('/')}`).join(', ')}`);
   log('app', `Marking: ${MARKING_LABEL[MARKING]}`);
   log('speech', `Speech engine (vosk) ready in ${((performance.now() - t0) / 1000).toFixed(1)} s, listening only for the ${LESSON.words.length} lesson words`);
   engine = new SherpaEngine(backend, 'vosk');
