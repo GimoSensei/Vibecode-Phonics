@@ -82,7 +82,7 @@ export class VoskBackend {
    * Starts Vosk's worker and loads the model. `onStep` gets each step the worker reports.
    * The model archive should already be in Cache Storage (see saveArchive in modelStore).
    */
-  static async create(modelUrl: string, words: string[], onStep: (step: string) => void): Promise<VoskBackend> {
+  static async create(modelUrl: string, words: string[], rivals: string[], onStep: (step: string) => void): Promise<VoskBackend> {
     const Vosk = await import('../vendor/vosk-browser-baro.js');
     onStep('Vosk library loaded; starting its worker');
     const model = new Vosk.Model(modelUrl, -1);
@@ -98,7 +98,9 @@ export class VoskBackend {
       stopWorker(model);
       throw e;
     }
-    const list = [...new Set(words.map((w) => w.toLowerCase().trim()).filter(Boolean))];
+    // v0.3.9.Test-7: the look-alike words ("lice" for "rice") are in both lists, so Vosk has to
+    // choose between them instead of hearing "lice" as the only word that is close
+    const list = [...new Set([...words, ...rivals].map((w) => w.toLowerCase().trim()).filter(Boolean))];
     return new VoskBackend(model, JSON.stringify([...list, '[unk]']), JSON.stringify(list));
   }
 

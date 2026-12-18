@@ -16,6 +16,7 @@ New (speech only):
 - `src/speech/voskJudge.ts` (Test-6): Kind marking for Vosk; tests in `tests/voskJudge.test.ts`.
 - `src/speech/talkingPart.ts` (Test-6): trims a recording to the talking part (moved out of the worker so Vosk can use it too).
 - `scripts/patch-vosk.mjs` (Test-5): makes `src/vendor/vosk-browser-baro.js`, a copy of vosk-browser that does not use IndexedDB.
+- `scripts/make-rivals.py` and `data/minimal_pairs.json` (Test-7): look-alike words for every curriculum word, so Vosk can tell "rice" from "lice".
 - `src/speechTest/*`: the test page.
 - `src/speech/types.ts`: one change: `kind` can be `'sherpa'`.
 
@@ -94,6 +95,31 @@ Notes on the checks:
 - Both markings pass "burger", "cake", "soap" and "lice" as hamburger, steak, soup and rice. Vosk can only choose between the lesson's words.
 - The average try took 4.8 s in Kind and 4.5 s in Strict. Before this change, a try Vosk couldn't place took about 9 s.
 - The unit tests for the marking rules are in `tests/voskJudge.test.ts`. The whole suite passes: 230 tests.
+
+## v0.3.9.Test-7 (Vosk tells "rice" from "lice")
+
+- Cause: Vosk can only answer with words on its list. With only "rice" on the list, a student who said "lice" was heard as "rice", in both markings.
+- Fix: for every curriculum word, `scripts/make-rivals.py` finds real English words that differ by one sound Japanese learners often mix up: L/R, B/V, S/TH, Z/TH, T/TH, D/TH, F/H, S/SH, Z/J, and the vowel pairs in sheep/ship, cat/cut, cat/cot, cut/cot and pool/pull. It uses the CMU Pronouncing Dictionary and keeps only words Vosk knows. Homophones of the word ("read"/"reed") and rude words are left out. 367 of the 972 curriculum words have look-alikes (581 in all), saved in `data/minimal_pairs.json`.
+- The page adds the lesson's look-alikes to Vosk's list, so Vosk has to choose between "rice" and "lice". A look-alike is never accepted, in Kind or Strict marking. The log lists them when Vosk starts. For 食べ物: fried→flied, fries→flies, fish→fis, hot→hat/hoth/hut, curry→carry/cully, rice→lice, salad→solid, soup→shoop, ball→bore, bread→bled.
+- Only the Vosk engine uses them.
+
+### Checks
+
+12 different voices (LibriTTS-R, offline), each saying the 18 lesson words and 12 mistakes ("lice", "flied chicken", "hat dog", "bled", "solid", "shoop", "rice bore"…), 360 recordings:
+
+| | Without look-alikes (Test-6) | With look-alikes |
+|---|---|---|
+| Correct word passed, 216 | 216 | 215 |
+| Mistake caught, 144 | 1 | 139 |
+
+- "lice" was caught for all 12 voices, and "rice" passed for all 12.
+- Missed: "carry and rice" for 3 voices (many Americans say "carry" and "curry" almost the same), "flied chicken" and "hat dog" once each. The one correct word that failed was "soup", heard as "shoop".
+- In headless Chrome with a fake mic (the Piper "amy" voice), 13 of 15 mistakes were caught in both markings. That one voice's "rice" was heard as "lice" and "salad" as "solid", so its correct words passed 16 of 18. When a sound is between L and R, Vosk can pick either side.
+- With the strong katakana accent recordings, Kind passed 28 of 40 (was 32) and Strict 21 of 40 (was 23). Some new fails are what a pronunciation app should do (a "bread" that sounded like "bled", "raisu booru" heard as "rice bore"); some are not ("piza" heard as "fis").
+
+### What a word list can't do
+
+A look-alike can only be caught when the mistake is itself a real English word that Vosk knows. "lice", "flied" and "bled" are; "sarad" (salad), "omeret" (omelet) and "hambulgel" are not, so Vosk still picks the closest lesson word for them. Across the curriculum, 131 of the 458 possible L/R swaps (29%) make such a word, and 517 of 3,283 swaps from all the pairs above (16%). The small Vosk model's word list is built into the model, so made-up words can't be added. Catching every swap needs a checker that hears sounds, not words.
 
 ## Engine and model
 

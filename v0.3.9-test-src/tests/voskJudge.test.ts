@@ -29,4 +29,15 @@ describe('judgeVosk (kind marking)', () => {
   });
   it('does not accept part of a phrase with nothing unclear', () => expect(j('Fried chicken', ['chicken']).pass).toBe(false));
   it('fails when nothing was heard', () => expect(j('Hamburger', [U], null).pass).toBe(false));
+  // v0.3.9.Test-7: look-alike words (one sound different) are never accepted
+  it('never accepts a look-alike word', () => {
+    expect(j('Rice', ['lice'], 'rice').pass).toBe(false);
+    expect(j('Rice', [`${U} lice`], 'rice').pass).toBe(false);
+    expect(j('Rice', [U], 'lice')).toMatchObject({ pass: false });
+    expect(j('Rice ball', ['lice ball']).pass).toBe(false);
+    expect(j('Rice ball', [`${U} bore`], 'rice bore').pass).toBe(false);
+    expect(j('Fried chicken', ['flied chicken']).pass).toBe(false);
+    expect(j('Curry and rice', ['carry rice']).pass).toBe(false);
+    expect(j('Bread', ['bled'], 'bread').pass).toBe(false);
+  });
 });
